@@ -1,0 +1,332 @@
+<!doctype html>
+
+<html lang="ms">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+      name="viewport"
+    />
+    <meta content="#0c1b1e" name="theme-color" />
+    <meta content="yes" name="mobile-web-app-capable" />
+    <meta content="yes" name="apple-mobile-web-app-capable" />
+    <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style" />
+    <title
+      data-i18n="text.the.lost.crystal.of.eldoria.fantasy.village.adventure"
+    >
+      Kristal Eldoria yang Hilang • Pengembaraan Kampung Fantasi
+    </title>
+    <link href="style.css" rel="stylesheet" />
+  </head>
+  <body>
+    <main id="game">
+      <canvas
+        aria-label="Dunia permainan Kampung Eldoria"
+        data-i18n-aria-label="text.eldoria.village.game.world"
+        id="world"
+      ></canvas>
+      <section id="cover">
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+        <header>
+          <span class="brand"><i class="gem"></i> ELDORIA</span>
+          <div class="header-actions">
+            <button
+              aria-label="Skrin penuh"
+              aria-pressed="false"
+              class="fs-btn"
+              data-act="fullscreen"
+              data-i18n-aria-label="fullscreen.enter"
+              data-i18n-title="fullscreen.title"
+              id="coverFullscreen"
+              title="Skrin Penuh [F]"
+            >
+              <i aria-hidden="true" class="fs-ico"></i
+              ><span data-i18n="fullscreen.enter">Skrin Penuh</span></button
+            ><button
+              aria-label="Hidupkan atau senyapkan bunyi"
+              class="sound"
+              data-i18n-aria-label="text.toggle.sound"
+            >
+              <span data-i18n="text.sound.on">Bunyi dihidupkan</span>
+            </button>
+          </div>
+        </header>
+        <div class="titleblock">
+          <div class="kicker">
+            <b></b
+            ><span data-i18n="text.fantasy.village.adventure"
+              >Pengembaraan Kampung Fantasi</span
+            >
+          </div>
+          <h1>
+            <span data-i18n="text.the.lost.crystal">Kristal yang Hilang</span
+            ><br /><em data-i18n="text.of">di</em> Eldoria
+          </h1>
+          <div class="rule"><i></i><b></b><i></i></div>
+          <nav aria-label="Menu utama" data-i18n-aria-label="menu.navigation">
+            <button class="menuBtn primary" id="new">
+              <span data-i18n="menu.newGame">Permainan Baharu</span
+              ><span class="arrow">›</span></button
+            ><button class="menuBtn" id="load">
+              <span data-i18n="menu.continue">Sambung Permainan</span
+              ><span class="arrow">›</span>
+            </button>
+            <div class="minor">
+              <button data-i18n="text.settings" id="settings">Tetapan</button
+              ><span>◆</span
+              ><button data-i18n="text.credits" id="credits">
+                Hak Pencipta
+              </button>
+            </div>
+          </nav>
+        </div>
+        <footer>
+          <span
+            ><span data-i18n="text.chapter.i">Bab I</span><i></i
+            ><span data-i18n="text.the.missing.crystal"
+              >Kristal yang Hilang</span
+            ></span
+          ><button id="help">
+            <span data-i18n="text.how.to.play">Cara bermain</span><b>?</b>
+          </button>
+        </footer>
+      </section>
+      <section hidden="" id="hud"><div id="bossBar" hidden><span></span><i></i></div>
+        <div id="stats">
+          <img alt="" src="actors/player-portrait.png" />
+          <div>
+            <b
+              ><span data-i18n="text.adventurer">Pengembara</span
+              ><small data-i18n="text.lv.1">Tkt. 1</small></b
+            >
+            <div class="bar"><i></i><span id="hp"></span></div>
+            <div class="bar mana"><i></i><span id="mana">MP 60</span></div>
+          </div>
+        </div>
+        <div id="buffs" aria-live="polite"></div>
+        <div id="objective"></div>
+        <div class="tools">
+          <button
+            data-act="potion"
+            data-i18n-title="hud.quickPotionTitle"
+            id="quickPotion"
+            title="Ramuan Kesihatan [R]"
+          >
+            ×0</button
+          ><button
+            data-act="bag"
+            data-i18n="text.bag"
+            data-i18n-title="text.inventory.i"
+            title="Inventori [I]"
+          >
+            Inventori</button
+          ><button
+            data-act="journal"
+            data-i18n="text.journal"
+            data-i18n-title="text.journal.tab"
+            title="Jurnal [Tab]"
+          >
+            Misi</button
+          ><button
+            aria-label="Skrin penuh"
+            aria-pressed="false"
+            class="fs-btn"
+            data-act="fullscreen"
+            data-i18n-aria-label="fullscreen.enter"
+            data-i18n-title="fullscreen.title"
+            id="hudFullscreen"
+            title="Skrin Penuh [F]"
+          >
+            <i aria-hidden="true" class="fs-ico"></i
+            ><span data-i18n="fullscreen.short">Penuh</span></button
+          ><button
+            aria-label="Jeda"
+            data-act="pause"
+            data-i18n="text.pause"
+            data-i18n-aria-label="text.pause"
+          >
+            Jeda
+          </button>
+        </div>
+        <div id="location"></div>
+        <div aria-live="polite" id="areaBanner"></div>
+        <div aria-live="polite" id="milestoneBanner"></div>
+        <div aria-hidden="true" id="comboBadge"></div>
+        <div id="prompt"></div>
+        <div id="toast" role="status"></div>
+        <div id="touch">
+          <div
+            aria-label="Kayu ria pergerakan"
+            data-i18n-aria-label="text.movement.joystick"
+            id="stick"
+          >
+            <i></i>
+          </div>
+          <div class="moves">
+            <button
+              data-act="potion"
+              data-i18n-aria-label="item.healthPotion"
+              id="touchPotion"
+            >
+              ×0</button
+            ><button
+              data-act="interact"
+              data-i18n="controls.talk"
+              id="touchTalk"
+            >
+              Interaksi</button
+            ><button data-act="dodge" data-i18n="text.dodge">Elak</button
+            ><button data-act="attack" data-i18n="text.attack">Serang</button>
+          </div>
+        </div>
+      </section>
+      <div class="panel" hidden="" id="dining"></div>
+      <section class="panel" hidden="" id="fishing">
+        <div class="fishing-title">
+          <img alt="" src="actors/fish.png" /><b
+            data-i18n="text.fish.caught.0.2"
+            id="fish-count"
+            >Ikan ditangkap — 0/2</b
+          >
+        </div>
+        <p data-i18n="text.waiting.for.a.bite" id="fish-message" role="status">
+          Menunggu ikan menyambar…
+        </p>
+        <div class="fish-track"><i></i><b id="fish-pin"></b></div>
+        <button data-i18n="text.reel.in" id="reel">Karau</button
+        ><button data-i18n="text.stop.fishing" id="cancel-fishing">
+          Berhenti memancing
+        </button>
+      </section>
+      <section hidden="" id="cinema">
+        <p></p>
+        <button data-i18n="text.skip" id="skip">Langkau</button>
+      </section>
+      <section aria-labelledby="victory-title" hidden="" id="victory">
+        <canvas aria-hidden="true" id="victoryFx"></canvas>
+        <div aria-hidden="true" class="victory-flash"></div>
+        <button
+          aria-label="Skrin penuh"
+          aria-pressed="false"
+          class="fs-btn victory-fs"
+          data-act="fullscreen"
+          data-i18n-aria-label="fullscreen.enter"
+          data-i18n-title="fullscreen.title"
+          id="victoryFullscreen"
+          title="Skrin Penuh [F]"
+        >
+          <i aria-hidden="true" class="fs-ico"></i
+          ><span data-i18n="fullscreen.enter">Skrin Penuh</span>
+        </button>
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+        <div class="victory-stage">
+          <div class="victory-emblem">
+            <div class="victory-crest">
+              <img alt="" src="actors/crystal.png" />
+            </div>
+            <div
+              aria-label="Tiga bintang kemenangan"
+              class="victory-stars"
+              data-i18n-aria-label="victory.starsAria"
+            >
+              <span aria-hidden="true" class="vstar">★</span>
+              <span aria-hidden="true" class="vstar big">★</span>
+              <span aria-hidden="true" class="vstar">★</span>
+            </div>
+          </div>
+          <div class="victory-kicker">
+            <b></b><span data-i18n="victory.missionComplete">MISSION COMPLETE</span><b></b>
+          </div>
+          <h2 data-i18n="victory.congrats" id="victory-title">CONGRATULATIONS, HERO!</h2>
+          <p class="victory-subtitle" data-i18n="victory.restored">
+            The Lost Crystal of Eldoria Has Been Restored
+          </p>
+          <div class="victory-rule"><i></i><b></b><i></i></div>
+          <blockquote class="victory-quote" data-i18n="victory.quote">
+            “Your courage, determination, and bravery have restored peace to Eldoria. Your legacy will be remembered forever.”
+          </blockquote>
+          <div class="victory-stats" id="victory-stats">
+            <div class="vstat">
+              <img alt="" src="ui/quest.png" />
+              <div>
+                <small data-i18n="victory.statQuests">Misi Diselesaikan</small>
+                <strong id="vstat-quests">0 / 11</strong>
+              </div>
+            </div>
+            <div class="vstat">
+              <img alt="" src="ui/crystal.png" />
+              <div>
+                <small data-i18n="victory.statTime">Masa Pengembaraan</small>
+                <strong id="vstat-time">00:00</strong>
+              </div>
+            </div>
+            <div class="vstat">
+              <img alt="" src="ui/sword.png" />
+              <div>
+                <small data-i18n="victory.statEnemies">Musuh Dikalahkan</small>
+                <strong id="vstat-enemies">0</strong>
+              </div>
+            </div>
+          </div>
+          <div class="victory-actions">
+            <button
+              class="victory-btn primary"
+              data-i18n="victory.playAgain"
+              id="victory-replay"
+            >
+              Play Again
+            </button>
+            <button
+              class="victory-btn"
+              data-i18n="victory.explore"
+              id="victory-explore"
+            >
+              Explore Eldoria
+            </button>
+            <button
+              class="victory-btn"
+              data-i18n="victory.mainMenu"
+              id="victory-menu"
+            >
+              Main Menu
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="panel" hidden="" id="dialog">
+        <img alt="" id="portrait" />
+        <div>
+          <h3></h3>
+          <p></p>
+          <div id="answers"></div>
+        </div>
+      </section>
+      <section hidden="" id="shade">
+        <article class="panel" id="modal"></article>
+      </section>
+      <section aria-live="polite" hidden="" id="loading">
+        <div class="loading-card">
+          <img alt="" src="actors/crystal.png" />
+          <strong data-i18n="loading.title">ELDORIA</strong>
+          <p data-i18n="loading.subtitle">Memuatkan dunia pengembaraan…</p>
+          <div class="loading-bar"><i></i></div>
+        </div>
+      </section>
+    </main>
+    <aside id="rotate-hint">
+      <img alt="" src="ui/rotate.png" /><span
+        data-i18n="text.rotate.your.phone.to.play.in.landscape"
+        >Sila pusingkan telefon anda untuk pengalaman permainan yang lebih
+        baik.</span
+      >
+    </aside>
+    <script src="ui/controls.js" type="module"></script>
+    <script src="game.js" type="module"></script>
+  </body>
+</html>

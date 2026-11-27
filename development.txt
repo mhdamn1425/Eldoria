@@ -1,0 +1,44 @@
+THE LOST CRYSTAL OF ELDORIA
+Mission 1 • Gameplay Repair v2.2
+
+PLAY LOCALLY
+Extract the release ZIP. In the Eldoria folder, run python -m http.server 8000 and open http://localhost:8000. The game runs on native HTML5 Canvas, JavaScript ES modules, and Web Audio. It requires no package installation or build step. The game keeps saves in the current browser profile and origin. The hosted upgrade uses the original URL and localStorage key. A copy played on localhost has its own save.
+
+CONTROLS
+WASD or arrows to walk. Shift to run. E to interact. J or Space to attack. Q or K to dodge. I opens inventory, Tab opens the Quest Journal, and Esc opens the pause menu. On a touchscreen, use the stick and labeled controls. Press Attack near the end of each swing to chain the next move. Move out of the red zone during Aldric’s dodge trial.
+
+MISSION AND OPTIONAL ACTIVITIES
+The original Mission 1 story and nine-area village use the existing terrain and scenery. Press Interact at the Golden Hearth front door. Talk to Mira inside to buy a 20-gold potion. The gardener in the west offers three watering plots and one potion as a reward. Fisher Bram by the southwestern bank offers 25 gold for two fish. Cast by the bank and reel when the indicator enters the green zone. Journal entries reflect optional quests independently. Return to Village from the completion screen to keep exploring without resetting the main quest.
+
+COMBAT
+Quick Slash, Forward Thrust, Heavy Strike and Arc Finisher do 15, 17, 23 and 28 damage. Hits resolve in the animation’s active window. The four swings have different reach, width, recovery, sounds, and particle feedback. A press during the last 140 ms buffers one follow-up. The combo resets 700 ms after recovery. Dodge cancels recovery with a brief invulnerability window. Friendly villagers are never combat targets.
+
+DEVELOPMENT ARENA
+Open http://localhost:8000/?combat-test and select New Game. The arena only accepts loopback hostnames. It uses the same combat controller and a separate practice map, Orc opponent, and loot reward. Test progress stays in memory. The enemy system exposes chase, windup, attack, recovery, hurt, death and loot behavior for future development. Orc attacks use direction, motion and pixel VFX because the source Warrior sheets contain Idle, Run and Death only.
+
+AUDIO
+The standalone 53.333-second title Ogg is the score. The separately uploaded music ZIP exceeds the workspace’s 32 MiB transfer limit and could not be inspected. Training, village, opening, tavern and menu use their own volume and low-pass settings on a shared source. The scene table can accept alternate track files and fall back to the title theme. The title theme fades for the victory jingle. The AAC fallback is included for browsers without Ogg decoding. Bitcade cues have per-event volume, playback rate and throttling. The finisher layers a light sparkle with the blade cue. Ambient forge, pond and hearth cues are quiet and infrequent. audio.js contains the actual filenames and mapping. inventory.csv inventories the supplied clips.
+
+BROWSER VERIFICATION
+Baseline and upgraded Chromium playthroughs completed the opening, Rowan’s dialogue and one-time reward, Aldric’s three hits and harmless dodge trial, Elric’s warning, northern exit, completion and reload. Early Wizard and gate visits stayed locked. The story test skipped the optional quests and included a visible collision check. Route validation checked each configured NPC segment against the village solids.
+
+Separate desktop tests covered a legacy save, Tavern entry and exit, reloading inside, purchase and insufficient funds, reloading after watering and fishing, duplicate reward prevention, and post-completion exploration. The loopback Orc test exercised pursuit, a player strike received, dodge timing, all four attacks, knockback, death and gold pickup. Mobile Chromium landscape emulation covered movement, buffered attacks, the dodge trial, entering the Tavern, watering and reeling. Web Audio checks covered the first gesture, shared score, new cues, mute and victory fade. The gallery contains browser screenshots from those runs.
+
+KNOWN LIMITS
+Physical mobile devices and sustained frame rate were not measured. The Forest remains a Mission 2 coming-next screen. Location variants use the available score until other tracks are supplied. Browser storage requires the same origin and profile to read a prior save. The published v2.0 source is preserved at Git revision ffd913035b745da11c2329e32f7040467bdf8456.
+
+V2.1 CHANGES
+Eight village characters now have four-direction idle and walk poses with fixed foot anchors. Their routes use acceleration and slowing, object-facing pauses, and avoidance of occupied ground. The interface uses a common pixel font, ornamental frames and illustrated touch buttons. A tavern guest, forge sparks, watering droplets, pond ripples, an arcing fishing float and quieter surface-specific footsteps accompany the original activities. The four-hit chain uses distinct blade trails. Losing all health in the development arena opens a defeat panel with retry and main-menu options. Retry restores health and starts a fresh encounter.
+
+The screenshots folder includes two silent gameplay recordings, a four-panel attack sequence and gameplay stills. The audio event map is in audio-events.csv. Third-party artwork and sound effects retain their supplied terms.
+
+V2.2 REPAIR AND VERIFICATION
+The starting point was the previously published, byte-verified v2.1 commit ebb3869354f7fb55fea7fa6190950bee61498077. The new brief referenced a separate ZIP that did not accompany it.
+
+Aldric's training highlights all three dummies, shows a persistent counter and gives guidance after a miss. The sword's active frame checks a directional volume around each straw target. The red dodge ellipse uses the same boundary for drawing and success. Dodge out in any direction while the warning is visible. A missed attempt costs no health. Return to Aldric after earning the sword to practice again.
+
+New players and older saves initially use Bahasa Melayu. Open Tetapan / Settings to choose English. Language is stored separately in eldoria.language.v1. Mission progress and the new food inventory use eldoria.mission1.v1.
+
+At the Golden Hearth, speak with Mira and order food. Honey Bread costs 5 Gold and restores 8 HP, Adventurer’s Soup costs 8 for 15 HP and Grilled Fish costs 12 for 25 HP. Interact beside a dining chair, choose Eat, then Stand up. The game records the purchase and consumption immediately. Reloading returns the character to the accessible spot beside the chair. Mira also sells potions.
+
+Regression checks used Chromium and emulated touch input. Malay desktop and 844 × 390 touch playthroughs ran from New Game to Mission Complete. Further checks covered a missed swing, all hit counts, reload mid-training, simultaneous joystick/attack and joystick/dodge, diagonal dodge, replay without duplicate rewards, language switching, saved meals, capped HP, insufficient funds, optional quests, arena combat and audio. Physical Android Chrome and iPhone Safari remain unverified.

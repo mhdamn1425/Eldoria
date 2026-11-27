@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.0",
+  "character": "Goblin Scout",
+  "asset_id": "goblin_scout",
+  "game": "Fantasy Village Adventure: The Lost Crystal of Eldoria",
+  "format": "PNG_RGBA",
+  "frame_size": {
+    "width": 64,
+    "height": 64
+  },
+  "anchor": {
+    "x": 32,
+    "y": 58,
+    "origin": "top_left_of_each_frame",
+    "description": "Feet/baseline anchor in pixels, to be visually verified in engine"
+  },
+  "directions": [
+    "down",
+    "up",
+    "side"
+  ],
+  "direction_rows": {
+    "down": 0,
+    "up": 1,
+    "side": 2
+  },
+  "side_facing": "right",
+  "flip_side_horizontally_for_left": true,
+  "rendering": {
+    "texture_filter": "nearest",
+    "image_smoothing": false
+  },
+  "animations": {
+    "idle": {
+      "file": "goblin_scout_idle.png",
+      "frames_per_direction": 4,
+      "fps": 6,
+      "loop": true,
+      "sheet_size": {
+        "width": 256,
+        "height": 192
+      },
+      "rows": {
+        "down": 0,
+        "up": 1,
+        "side": 2
+      },
+      "frame_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "row_count": 3,
+      "total_frames": 12
+    },
+    "walk": {
+      "file": "goblin_scout_walk.png",
+      "frames_per_direction": 6,
+      "fps": 10,
+      "loop": true,
+      "sheet_size": {
+        "width": 384,
+        "height": 192
+      },
+      "rows": {
+        "down": 0,
+        "up": 1,
+        "side": 2
+      },
+      "frame_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "row_count": 3,
+      "total_frames": 18
+    },
+    "attack": {
+      "file": "goblin_scout_attack.png",
+      "frames_per_direction": 6,
+      "fps": 12,
+      "loop": false,
+      "sheet_size": {
+        "width": 384,
+        "height": 192
+      },
+      "rows": {
+        "down": 0,
+        "up": 1,
+        "side": 2
+      },
+      "frame_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "row_count": 3,
+      "total_frames": 18
+    },
+    "hurt": {
+      "file": "goblin_scout_hurt.png",
+      "frames_per_direction": 3,
+      "fps": 10,
+      "loop": false,
+      "sheet_size": {
+        "width": 192,
+        "height": 192
+      },
+      "rows": {
+        "down": 0,
+        "up": 1,
+        "side": 2
+      },
+      "frame_indices": [
+        0,
+        1,
+        2
+      ],
+      "row_count": 3,
+      "total_frames": 9
+    },
+    "death": {
+      "file": "goblin_scout_death.png",
+      "frames_per_direction": 6,
+      "fps": 8,
+      "loop": false,
+      "sheet_size": {
+        "width": 384,
+        "height": 192
+      },
+      "rows": {
+        "down": 0,
+        "up": 1,
+        "side": 2
+      },
+      "frame_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "row_count": 3,
+      "total_frames": 18
+    }
+  }
+}

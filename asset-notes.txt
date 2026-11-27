@@ -1,0 +1,26 @@
+ELDORIA VILLAGE · WORLD ART
+Pixel Crawler exterior pack by Anokolisa. The archive contains 181 PNGs and 193 editable Aseprite files. The game uses a 16 × 16 base tile and a 1280 × 1024 world. The source ZIP was kept intact.
+
+Ground / Floors_Tiles.png supplies grass, dirt, and pavers. Water_tiles.png supplies the pond color and ripples. Blended edges follow the authored roads, village square, pond, yards and garden rows.
+Buildings / Walls.png, Roofs.png and Props.png supply timber, plaster, timber framing, clay-colored plank roofs, teal tiles, doors, windows, and outdoor furniture. Homes are composed from those pieces; the tavern and smithy have an additional wing. The archive includes interior sheets and MockUps/Tavern.png. The Golden Hearth interior is playable.
+Scenery / Vegetation.png, Rocks.png, Furniture.png, Farm.png and the Model_01 and Model_02 tree sheets supply trees, shrubs, flowers, vegetables, barrels, crates, and scarecrows. Farm scarecrows double as practice dummies. The actual assets have different cell sizes; the village atlas uses cropped regions at native resolution.
+Workstations / Alchemy_Table_02-Sheet.png and Bricks_02-Sheet.png provide active workshop animations; Workbench.png supplies additional stations.
+Additional artwork / The stone well, gate and village wayfinding signs, lampposts, pennants, fencing, masonry accents, shoreline and fishing pier were drawn to match the supplied art. There is no full unique well or training-dummy PNG in the pack.
+
+License / Terms.txt allows altering these sprites and using them in commercial, educational and other projects. Credit is appreciated and optional. The artwork itself may not be sold as the final product, including after editing. Anokolisa has no direct relationship with this game's development.
+
+Actors / Body_A Idle (4 frames), Walk and Run (6 each), Slice and Collect (8 each) use 64 × 64 Down, Side and Up cells. Left uses mirrored Side artwork. The traveler has a teal tunic for visibility. Slice preserves the supplied motion with the wooden weapon from Weapons/Wood/Wood.png. Dodge uses Run with a short displacement, lift and dust. Watering and fishing poses are used in the village side quests.
+
+NPCs / Peasant_A provides Rowan and the gardener. Knight, Wizzard (archive spelling), Tavern_A and Tavern_B provide Aldric, Elric, Mira and Kael. Rogue supplies the courier. The 32- and 64-pixel NPC sheets use their own foot anchors and mirrored side profiles. Rowan and Kael have palette and accessory adjustments. Each portrait comes from the corresponding character artwork.
+
+V2 player atlas / Pierce, Crush, Watering and Fishing each contain eight 64 × 64 cells in Down, Side and Up rows. The Pierce up-facing file is named Pierce_Top-Sheet.png. The additional atlas preserves the existing traveler palette and foot baseline. Crush replaces the source mining pick with a wooden blade. Arc Finisher combines a Crush windup with rearranged Slice poses and an additional pixel trail.
+
+V2 villagers / Tavern_A and Tavern_B Walk, Peasant_A Walk, and Knight, Wizzard and Rogue Run supply moving NPC frames. Fisher Bram uses the Rogue as a village outfit. The Golden Hearth interior uses crops from Interior_Props_01.png and Interior_Walls_01.png. The Tavern mockup guided furniture placement and lighting. The exterior tiles, scenery atlas and layout were reused.
+
+V2 arena / Orc Warrior Idle is 4 × 32 × 32, Run is 6 × 64 × 64, and Death is 6 × 96 × 80. The Warrior’s attack uses an authored pixel telegraph and swipe over its movement. The test arena loads on loopback only.
+
+V2.1 NPCs / Each named character has a directional atlas using its source costume and side pose. Front and rear views were drawn for this game because the supplied NPC files only included side profiles. Walk and idle poses share a fixed foot anchor.
+V2.1 UI / The pixel frames, status and action icons, joystick, pixel title shade and rotate prompt were created for this release. The bundled pixel font is covered by Pixelify-OFL.txt.
+V2.1 audio / water_pour.wav is a locally synthesized short water effect used at the garden and pond.
+
+V2.2 food / Three new 20 × 16 pixel meal sprites were drawn for the Golden Hearth: bread.png, soup.png and grilled.png. The eating cue reuses bitcade_hit_punch.wav with reduced volume and raised pitch.

@@ -1,0 +1,38 @@
+Event,Runtime filename,Additional layer
+hover,bitcade_ui_select.wav,
+click,bitcade_ui_confirm.wav,
+dialogue,bitcade_ui_select.wav,
+npc,bitcade_coin_bell.wav,
+sword,bitcade_hit_sword.wav,
+thrust,bitcade_hit_sword.wav,
+heavy,bitcade_hit_sword.wav,
+finisher,bitcade_hit_sword.wav,bitcade_magic_sparkle.wav
+enemyHit,bitcade_hit_hurt.wav,
+defeat,bitcade_hit_defeated.wav,
+sideComplete,bitcade_jingle_level_up.wav,
+door,bitcade_ui_back.wav,
+purchase,bitcade_coin_classic.wav,
+unavailable,bitcade_ui_error.wav,
+watering,water_pour.wav,
+step,bitcade_land_thud.wav,
+woodStep,bitcade_hit_punch.wav,
+cast,bitcade_jump_double.wav,
+bite,bitcade_ui_select.wav,
+fishCaught,bitcade_powerup_rise.wav,
+pond,water_pour.wav,
+hearth,bitcade_land_thud.wav,
+forge,bitcade_hit_punch.wav,
+dummy,bitcade_hit_punch.wav,
+dodge,bitcade_jump_classic.wav,
+item,bitcade_coin_ring.wav,
+quest,bitcade_jingle_level_up.wav,
+crystal,bitcade_magic_sparkle.wav,
+gate,bitcade_powerup_charge.wav,
+victory,bitcade_jingle_victory.wav,
+Menu,rpgchip01_title_screen.ogg,title-browser-fallback.m4a (alternate encoding)
+Opening cinematic,rpgchip01_title_screen.ogg,title-browser-fallback.m4a (alternate encoding)
+Eldoria Village,rpgchip01_title_screen.ogg,title-browser-fallback.m4a (alternate encoding)
+Training Ground,rpgchip01_title_screen.ogg,title-browser-fallback.m4a (alternate encoding)
+Golden Hearth,rpgchip01_title_screen.ogg,title-browser-fallback.m4a (alternate encoding)
+Mission complete,bitcade_jingle_victory.wav,Score fades out
+eat,bitcade_hit_punch.wav,Soft high-pitched bite

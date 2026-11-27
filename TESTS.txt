@@ -1,0 +1,77 @@
+THE CRYSTAL TRIALS · QA REPORT
+Chromium desktop and touch-emulated landscape. Tests loaded the actual ES modules and assets through a Playwright request fixture with no combat-test flag. Test-only hooks positioned the player, advanced simulation time, and inspected state. Normal interaction handlers, sword damage, wave controllers, save writes and the renderer ran. This verifies progression under scripted inputs. Continuous human navigation, difficulty tuning and real-device performance need a separate playtest.
+The managed preview relay timed out before a preview URL was issued. The Chromium fixture ran independently of hosting. The screenshots in QA are from these tests.
+
+FLOW-01 | Legacy fresh Mission 1 | PASS
+FLOW-02 | Legacy completed Mission 1 | PASS
+FLOW-03 | Existing side quests | PASS
+FLOW-04 | Goblin waves | PASS
+FLOW-05 | Orc duo | PASS
+FLOW-06 | Gauntlet switches | PASS
+FLOW-07 | Trap fairness | PASS
+FLOW-08 | Vault seals | PASS
+FLOW-09 | Boss phases | PASS
+FLOW-10 | Boss summoning cap | PASS
+FLOW-11 | Heart cannot be stolen early | PASS
+FLOW-12 | Unique Heart | PASS
+FLOW-13 | Village sequence | PASS
+FLOW-14 | Restoration gate | PASS
+FLOW-15 | Ending and free roam | PASS
+SAVE-01 | Reload mid Goblin encounter | PASS
+SAVE-02 | Reload mid Gauntlet | PASS
+SAVE-03 | Boss death retry | PASS
+SAVE-04 | After boss kill before Heart | PASS
+SAVE-05 | After Heart before Village | PASS
+SAVE-06 | Mid village invasion | PASS
+SAVE-07 | Broken storage | PASS
+SAVE-08 | Corrupt payload | PASS
+SAVE-09 | Duplicate events | PARTIAL — duplicate Heart interactions and reload tested; a rapid-touch sequence over every door, seal and altar was not executed.
+SAVE-10 | Migrate twice | PASS
+ASSET-01 | Goblin clips | PASS
+ASSET-02 | Orc production loader | PARTIAL — production-mode Orc sheets rendered during combat in the Chromium fixture. Hosted-origin rendering was not separately inspected.
+ASSET-03 | Optional Idle-only variants | NOT TESTED — optional front-facing variants were audited and omitted from the build.
+MAP-01 | Collision validation | PASS
+MAP-02 | Mobile landscape | PASS
+MAP-03 | Low-end performance | NOT TESTED — physical low-end phone unavailable.
+I18N-01 | Malay English switching | PASS
+I18N-02 | Skip cutscenes | PARTIAL — all modal story scenes encountered in the scripted run were dismissed. A separate run spamming Skip at each scene was not performed.
+LEGAL-01 | Commercial rights | REVIEWED / OPEN — optional secondary art excluded. Public distribution grants for the primary Goblin and base music need confirmation; see ASSETS.txt.
+
+The 10 save/checkpoint cases in the kit are the SAVE-01 through SAVE-10 subset above.
+
+Observed runs
+PASS FLOW-01 keyboard Mission 1, staged NPC positioning
+PASS FLOW-02 legacy stage 6
+PASS FLOW-03 side progress
+PASS SAVE-10 migrate twice
+PASS Tavern round trip
+PASS I18N-01 locale switch/reload
+PASS SAVE-01 mid-wave reload
+PASS FLOW-04 goblin waves
+PASS FLOW-05 orc duo gate
+PASS SAVE-02 switch reload
+PASS FLOW-07 telegraph, active damage and bypass
+PASS FLOW-06 gauntlet wave and switch locks
+PASS FLOW-11 early Heart blocked
+PASS FLOW-08 seals
+PASS SAVE-03 boss death retry
+PASS FLOW-09 phase transition
+PASS SAVE-04 boss stays defeated
+PASS FLOW-12 / SAVE-05 unique Heart
+PASS FLOW-14 altar guard
+PASS SAVE-06 invasion retry
+PASS FLOW-13 sequential invasion
+PASS FLOW-15 restored free roam
+PASS SAVE-08 corrupt payload warning
+No page errors
+
+PASS MAP-02 landscape touch joystick, pause, attack, dodge, interact
+PASS Consumable payment persists through reload
+PASS SAVE-07 localized storage error
+PASS MAP-01 safe floor routes to all room entries, doors, switches, seals and spawn zones
+PASS ASSET-01 render every Goblin clip and direction
+PASS Garden watering, Fishing reel window and reward claims
+
+Controller checks: normal damage and knockback, hit interruption, locked aim, all four Warlord casts across phases, double-slam telegraph, one phase change at 175 HP and dead-enemy suppression. In 160 simulated seconds the boss summoned twice, with at most one living summon.
+
+Corrections during implementation included moving the altar outside the well collision rectangle, reusing a full-size side hurt frame for the anomalously small Goblin pose, ungating production Orc loading, separating the boss health bar from the toast, and protecting saves from a second tab silently overwriting an active session.

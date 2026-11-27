@@ -1,0 +1,19 @@
+ELDORIA · THE CRYSTAL TRIALS
+Asset audit and distribution notes
+
+Goblin Scout
+The supplied Goblin_Scout_With_Animation_Config.zip contains five RGBA PNGs and animation_config.json. Its cell size is 64 × 64 and its anchor is (32, 58). Rows face down, up and right. Left uses the mirrored right-facing row. The source clips contain 4 idle frames at 6 fps, 6 walking frames at 10 fps, 6 attack frames at 12 fps, 3 hurt frames at 10 fps, and 6 death frames at 8 fps per direction. Idle and walk loop.
+
+All 75 source cells were opened, checked for transparency and opaque content, and inspected together against the baseline. The decoded sheet sizes match the metadata. All poses are present. Nine cells touch a grid boundary, including weapon or effect pixels. Source alpha bounds end between y=51 and y=61 (exclusive). The third side-facing hurt pose is substantially smaller than its neighbors. The pack identifies its origin as cleaned illustrated reference material. It contains animation metadata and no explicit grant of public distribution rights. Public release clearance requires the rights holder's confirmation.
+
+Orc Warrior, Orc Crusher and Orc Warlord
+The game supplies actors/orc-idle.png (4 frames of 32 × 32), actors/orc-run.png (6 frames of 64 × 64), and actors/orc-death.png (6 frames of 96 × 80). The shared Orc art is an interim visual for the Crusher and Warlord. Dedicated attack and hurt strips and bespoke Warlord directional poses are absent. Runtime telegraphs, hit reactions, size and effects convey these states.
+
+Dungeon, player and Village
+The expansion uses newly drawn procedural pixel art for the dungeon architecture and fixtures. The original game provides the Village layout, terrain, scenery, actor atlases, portraits, UI, tavern art, crystal and inventory icons. Its asset-notes.txt records the source sheets and the game's edits. Anokolisa's Pixel Crawler terms permit game use, including commercial game use, and alterations. They prohibit sale of the artwork as the final product, including altered artwork. Credit is appreciated. Retain Pixel-Crawler-Terms.txt and the original credits.
+
+Sound and fonts
+The adventure reuses game audio. The original score is the supplied RPG Chip title theme, with Ogg and AAC versions. The base project's development notes describe scene-dependent gain/filter settings over the same 53.333-second track. No separate dungeon or boss score was supplied. The original archive has no separate release license for that theme. Confirm permission for the intended public distribution. Bitcade's bundled sound files are CC0 1.0. The game's synthesized water sound is documented separately. Pixelify and Cinzel use the SIL Open Font License. The original project includes Bitcade-LICENSE.txt, Pixelify-OFL.txt and Cinzel-OFL.txt.
+
+Secondary enemy collection
+Eldoria_Selected_Enemy_Assets_v1.zip was inspected. Its Pixel RPG source contributes 32 × 32 four-frame front-view idle alternatives. The Basic Asset Pack contributes 16 × 16 four-frame front-view creatures, including the Stone Troll, Brawny Ogre and Crushing Cyclops. These creatures are unused. The Pixel RPG license permits commercial and personal games and modifications, forbids redistribution or sublicensing of individual assets/packs, public file-sharing or public repository uploads, AI training and NFT use. Credit is appreciated. No definitive license accompanied the Basic Asset Pack. The secondary collection and its raw source artwork are excluded from the release.
