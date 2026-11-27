@@ -132,7 +132,8 @@ function flashHud(kind) {
 }
 function showAreaBanner(name) {
   const el = $("areaBanner");
-  if (!el || !name || mode !== "play") return;
+  if (!el || !name || mode !== "play" || touchDevice()) return;
+  if ($("milestoneBanner")?.textContent) return;
   const kicker = trials?.map
     ? t("area.kickerDungeon")
     : s?.scene === "tavern"
@@ -142,10 +143,18 @@ function showAreaBanner(name) {
   el.classList.remove("show");
   void el.offsetWidth;
   el.classList.add("show");
+  el.onanimationend = () => {
+    el.classList.remove("show");
+    el.textContent = "";
+  };
 }
 function showMilestone(title, subtitle = "") {
   const el = $("milestoneBanner");
   if (!el || mode !== "play") return;
+  $("areaBanner").classList.remove("show");
+  $("areaBanner").textContent = "";
+  $("toast").textContent = "";
+  noticeUntil = 0;
   el.innerHTML =
     "<small>" +
     t("milestone.kicker") +
@@ -156,6 +165,10 @@ function showMilestone(title, subtitle = "") {
   el.classList.remove("show");
   void el.offsetWidth;
   el.classList.add("show");
+  el.onanimationend = () => {
+    el.classList.remove("show");
+    el.textContent = "";
+  };
   sound("milestone");
 }
 function bumpComboBadge(swing) {
@@ -449,6 +462,14 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("button:not(:disabled)")) sound("click");
 });
 function toast(msg, secs = 2.4) {
+  if ($("areaBanner")) {
+    $("areaBanner").classList.remove("show");
+    $("areaBanner").textContent = "";
+  }
+  if ($("milestoneBanner")) {
+    $("milestoneBanner").classList.remove("show");
+    $("milestoneBanner").textContent = "";
+  }
   $("toast").textContent = msg;
   noticeUntil = elapsed + secs;
 }
@@ -512,7 +533,9 @@ function hud() {
   }
   const touchPot = $("touchPotion");
   if (touchPot) {
-    touchPot.textContent = "×" + (s.potions || 0);
+    const countEl = touchPot.querySelector(".pad-count");
+    if (countEl) countEl.textContent = "×" + (s.potions || 0);
+    else touchPot.textContent = "×" + (s.potions || 0);
     touchPot.classList.toggle("empty", !s.potions);
     touchPot.setAttribute(
       "aria-label",
@@ -1357,6 +1380,11 @@ $("victory-replay").onclick = () => {
 $("victory-explore").onclick = () => {
   $("victory").hidden = true;
   $("victory").classList.remove("entering");
+  $("areaBanner").classList.remove("show");
+  $("areaBanner").textContent = "";
+  $("milestoneBanner").classList.remove("show");
+  $("milestoneBanner").textContent = "";
+  $("comboBadge").textContent = "";
   ending = null;
   mode = "play";
   $("hud").hidden = false;
@@ -2028,11 +2056,16 @@ function stickMove(e) {
   const r = stick.getBoundingClientRect(),
     dx = e.clientX - r.left - r.width / 2,
     dy = e.clientY - r.top - r.height / 2,
-    len = Math.max(28, Math.hypot(dx, dy));
-  joy[0] = dx / len;
-  joy[1] = dy / len;
+    radius = Math.max(24, r.width * 0.34),
+    dist = Math.hypot(dx, dy),
+    clamped = Math.min(dist, radius),
+    nx = dist > 0 ? dx / dist : 0,
+    ny = dist > 0 ? dy / dist : 0,
+    mag = clamped / radius;
+  joy[0] = nx * mag;
+  joy[1] = ny * mag;
   stick.firstElementChild.style.transform =
-    "translate(" + joy[0] * 23 + "px," + joy[1] * 23 + "px)";
+    "translate(" + Math.round(nx * clamped * 0.85) + "px," + Math.round(ny * clamped * 0.85) + "px)";
 }
 let stickId = null;
 stick.onpointerdown = (e) => {
@@ -2212,7 +2245,7 @@ function update(dt) {
     move(dash[0] * 220 * dt, dash[1] * 220 * dt);
   } else if (!combo.current) {
     if (len > 0.08) {
-      const run = keys.has("shift") || Math.hypot(...joy) > 0.92;
+      const run = keys.has("shift") || Math.hypot(...joy) > 0.78;
       facing =
         Math.abs(dx) > Math.abs(dy)
           ? dx < 0
@@ -2364,8 +2397,14 @@ function updatePrompt() {
   $("prompt").textContent = label
     ? (touch ? "" : t("text.e") + " ") + label
     : "";
-  $("touchTalk").textContent = t("text.interact");
-  $("touchTalk").hidden = false;
+  const talkBtn = $("touchTalk");
+  if (talkBtn) {
+    const labelSpan = talkBtn.querySelector("span");
+    if (labelSpan) labelSpan.textContent = t("text.interact");
+    else talkBtn.textContent = t("text.interact");
+    talkBtn.classList.toggle("prompt-ready", Boolean(label));
+    talkBtn.hidden = false;
+  }
 }
 function updateLocation() {
   const where = area();
@@ -2405,9 +2444,13 @@ function updateLocation() {
 function resize() {
   const w = Math.max(1, canvas.clientWidth),
     h = Math.max(1, canvas.clientHeight);
-  const scale = Math.max(1, Math.round(Math.min(w / 470, h / 264)));
-  const cw = Math.round(w / scale),
-    ch = Math.round(h / scale);
+  const phone = touchDevice() || Math.min(w, h) <= 500;
+  // On phones, zoom closer onto the hero so the camera actively tracks movement and fills the screen cleanly.
+  const scale = phone
+    ? Math.max(2, Math.min(w / 285, h / 160))
+    : Math.max(1, Math.round(Math.min(w / 470, h / 264)));
+  const cw = Math.max(160, Math.round(w / scale)),
+    ch = Math.max(110, Math.round(h / scale));
   if (canvas.width !== cw || canvas.height !== ch) {
     canvas.width = cw;
     canvas.height = ch;

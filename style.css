@@ -524,3 +524,120 @@ input[type=checkbox]:checked{background:#506b5c url(ui/resume.png) center/16px n
 @media(max-height:370px){
  #cover .fs-btn{font-size:14px;padding-block:0}
 }
+
+/* Mobile-First Ergonomics: Clean Minimal Phone HUD, Lifted Joystick & PS-Style Diamond Controls */
+#touch{position:absolute;inset:0;pointer-events:none}
+#stick{
+ bottom:calc(var(--bottom) + 24px);left:calc(var(--left) + 20px);
+ width:108px;height:108px;opacity:.92;pointer-events:auto
+}
+#stick i{width:44px;height:44px}
+
+.moves{
+ position:absolute;bottom:calc(var(--bottom) + 18px);right:calc(var(--right) + 16px);
+ width:146px;height:142px;display:block;pointer-events:none
+}
+.moves .pad-btn{
+ position:absolute;pointer-events:auto;
+ width:50px;height:50px;min-width:50px;min-height:50px;
+ margin:0;padding:2px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+ border:4px solid #c9a66b;border-image:none;
+ background:#242c2be0 url(ui/wood.png) repeat padding-box;
+ box-shadow:inset 0 0 0 2px #3c342b,0 3px 0 #131819;
+ clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+ font-size:9px;line-height:1;color:var(--cream);text-shadow:1px 1px #191817
+}
+.moves .pad-btn:before{margin:0;--size:18px;display:block}
+.moves .pad-btn span{display:block;font-size:9px;line-height:1;letter-spacing:0;white-space:nowrap}
+.moves .pad-btn:not(:disabled):active{transform:translateY(2px);background:#1b2322 url(ui/panel.png) repeat padding-box}
+
+/* PlayStation-style 4-button Diamond Layout: Top=Potion, Left=Dodge, Right=Interact, Bottom=Attack */
+.moves .pad-top{left:49px;top:0;border-color:#d8877c}
+.moves .pad-top .pad-count{font-size:11px;color:#ffd89e}
+.moves .pad-left{left:0;top:45px;border-color:#88d6cb}
+.moves .pad-right{left:98px;top:45px;border-color:#c9a66b}
+.moves .pad-right.prompt-ready{
+ border-color:#8cf7e6;background:#223a39f0 url(ui/panel.png) repeat padding-box;
+ box-shadow:inset 0 0 0 2px #4da89b,0 3px 0 #131819;color:#e6fff9
+}
+.moves .pad-bottom{
+ left:46px;top:88px;width:54px;height:54px;min-width:54px;min-height:54px;
+ border-color:#ffe394;background:#c99c52 url(ui/brass.png) repeat padding-box;
+ box-shadow:inset 0 0 0 2px #f7d98b,0 3px 0 #261d14;
+ color:#231e18;text-shadow:none
+}
+.moves .pad-bottom:before{--size:21px}
+.moves .pad-bottom span{font-size:11px;color:#231e18}
+
+/* Compact, Clutter-Free Phone HUD */
+@media(any-pointer:coarse),(max-height:520px){
+ #stats{gap:5px;padding:2px 6px 2px 3px;font-size:13px;border-width:5px}
+ #stats img{width:30px;height:32px}
+ #stats b{display:none}
+ .bar{height:12px;margin:2px 0 0 14px;min-width:68px;font-size:10px;line-height:9px}
+ .bar:after{--size:11px;left:-14px;top:-1px}
+ #buffs{top:calc(var(--top) + 46px);gap:3px;max-width:44vw}
+ .buff-chip{font-size:11px;padding:1px 4px;border-width:3px}
+ .buff-chip img{width:11px;height:11px}
+
+ #objective{
+  top:var(--top);padding:2px 8px 3px 20px;font-size:13px;line-height:1.15;
+  max-width:42vw;border-width:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+ }
+ #objective:before{--size:13px;left:4px}
+ #objective small{font-size:10px;line-height:1.05}
+
+ .tools{gap:3px}
+ .tools button{
+  width:38px;height:38px;min-width:38px;min-height:38px;
+  padding:0!important;font-size:0!important;gap:0!important;
+  display:inline-flex;align-items:center;justify-content:center;border-width:5px
+ }
+ .tools button:before{margin:0!important;--size:18px}
+ .tools .fs-btn:before{display:none!important}
+ .tools .fs-btn span{display:none!important}
+ .tools .fs-ico{width:14px;height:14px}
+
+ /* Remove redundant/overlapping clutter on phone */
+ #location{display:none}
+ #areaBanner{display:none!important}
+ #milestoneBanner{top:calc(var(--top) + 46px);padding:4px 12px;border-width:5px;max-width:60vw}
+ #milestoneBanner small{font-size:10px}
+ #milestoneBanner strong{font-size:14px}
+ #milestoneBanner span{display:none}
+ #toast{top:calc(var(--top) + 46px);padding:3px 10px;font-size:13px;max-width:62vw;border-width:5px}
+ #comboBadge{top:calc(var(--top) + 44px);font-size:12px;padding:2px 6px;border-width:4px}
+
+ /* Move Boss Bar cleanly to top-center below objective so it NEVER touches bottom touch pads */
+ #bossBar{
+  top:calc(var(--top) + 46px);bottom:auto;left:50%;transform:translateX(-50%);
+  width:min(48vw,250px);height:20px;display:flex;align-items:center;justify-content:center
+ }
+ #bossBar span{font-size:12px;line-height:1}
+ #hud:has(#bossBar:not([hidden])) #toast,#hud:has(#bossBar:not([hidden])) #milestoneBanner{top:calc(var(--top) + 72px)}
+
+ /* Compact interaction prompt positioned cleanly between joystick and diamond buttons */
+ #prompt{
+  bottom:calc(var(--bottom) + 14px);padding:3px 9px;font-size:13px;
+  max-width:38vw;border-width:5px
+ }
+}
+@media(any-pointer:coarse) and (max-height:370px){
+ #stick{bottom:calc(var(--bottom) + 18px);left:calc(var(--left) + 14px);width:94px;height:94px}
+ #stick i{width:38px;height:38px}
+ .moves{bottom:calc(var(--bottom) + 12px);right:calc(var(--right) + 12px);width:132px;height:128px}
+ .moves .pad-btn{width:44px;height:44px;min-width:44px;min-height:44px}
+ .moves .pad-top{left:44px;top:0}
+ .moves .pad-left{left:0;top:40px}
+ .moves .pad-right{left:88px;top:40px}
+ .moves .pad-bottom{left:41px;top:78px;width:50px;height:50px;min-width:50px;min-height:50px}
+}
+@media(any-pointer:coarse) and (orientation:portrait){
+ #stick{bottom:calc(var(--bottom) + 64px);left:calc(var(--left) + 16px)}
+ .moves{bottom:calc(var(--bottom) + 56px);right:calc(var(--right) + 14px)}
+ #objective{top:calc(var(--top) + 48px);max-width:90vw}
+ #bossBar{top:calc(var(--top) + 92px);width:min(82vw,280px)}
+ #toast,#milestoneBanner{top:calc(var(--top) + 94px)}
+ #prompt{bottom:calc(var(--bottom) + 210px);max-width:74vw}
+}

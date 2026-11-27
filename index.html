@@ -167,19 +167,38 @@
           </div>
           <div class="moves">
             <button
+              aria-label="Ramuan Kesihatan"
+              class="pad-btn pad-top"
               data-act="potion"
               data-i18n-aria-label="item.healthPotion"
               id="touchPotion"
             >
-              ×0</button
+              <span class="pad-count">×0</span></button
             ><button
+              aria-label="Elak"
+              class="pad-btn pad-left"
+              data-act="dodge"
+              data-i18n-aria-label="text.dodge"
+              id="touchDodge"
+            >
+              <span data-i18n="text.dodge">Elak</span></button
+            ><button
+              aria-label="Interaksi"
+              class="pad-btn pad-right"
               data-act="interact"
-              data-i18n="controls.talk"
+              data-i18n-aria-label="controls.talk"
               id="touchTalk"
             >
-              Interaksi</button
-            ><button data-act="dodge" data-i18n="text.dodge">Elak</button
-            ><button data-act="attack" data-i18n="text.attack">Serang</button>
+              <span data-i18n="controls.talk">Interaksi</span></button
+            ><button
+              aria-label="Serang"
+              class="pad-btn pad-bottom"
+              data-act="attack"
+              data-i18n-aria-label="text.attack"
+              id="touchAttack"
+            >
+              <span data-i18n="text.attack">Serang</span>
+            </button>
           </div>
         </div>
       </section>
