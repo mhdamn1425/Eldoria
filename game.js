@@ -1,5 +1,6 @@
 import { t, language, setLanguage, renderStatic } from "./i18n.js";
 import { Trials, say } from "./trials.js";
+import { initAnalytics } from "./analytics.js";
 let trials;
 renderStatic();
 import {
@@ -63,6 +64,15 @@ import { hasImminentTrialThreat } from "./trials-enemies.js";
 const dev =
   ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) &&
   new URLSearchParams(location.search).has("combat-test");
+const telemetry = dev
+  ? null
+  : initAnalytics(() => ({
+      state: s,
+      mode,
+      lang: language(),
+      isMobile: touchDevice(),
+      completed: mode === "victory" || Boolean(trials?.f?.crystal_restored),
+    }));
 const combo = new Combo();
 const bursts = [];
 const flashes = new Map();
@@ -483,6 +493,7 @@ function stage(n) {
   s.stage = n;
   save();
   hud();
+  telemetry?.ping(true);
 }
 function practicing() {
   return s.scene === "village" && (s.stage === 3 || s.practice);
@@ -718,6 +729,7 @@ function popup(name, html, actions = []) {
 }
 function home() {
   save();
+  telemetry?.endSession();
   seated = bite = null;
   lastBuffKey = "";
   $("buffs")?.replaceChildren();
@@ -1032,6 +1044,7 @@ async function begin(existing) {
   closeModal();
   s = existing && !dev ? restore() : newState();
   if (!s) return;
+  telemetry?.startSession(s);
   trials = new Trials(s,{
     commit:()=>{save();hud()}, sound, blocked, move:moveEntity, draw:drawActor,
     paused:()=>Boolean(overlay || dialog || mode!=="play"),
@@ -1048,6 +1061,7 @@ async function begin(existing) {
     },
     kill:(e)=>{
       s.enemiesDefeated=(s.enemiesDefeated||0)+1;
+      telemetry?.ping();
       if(e){
         burst(e.x,e.y-14,e.boss?"#ffe48c":"#9fece4",e.boss?24:14);
         if(e.boss){
@@ -1256,6 +1270,7 @@ function startEndingCinematic(altarPos, subtitle) {
   sound("victoryRise");
   music("victory");
   save();
+  telemetry?.ping(true);
 }
 function seedVictoryMotes() {
   victoryMotes = Array.from({ length: 48 }, (_, i) => ({
@@ -1297,6 +1312,7 @@ function showVictoryScreen() {
   screen.classList.add("entering");
   music("victory");
   save();
+  telemetry?.ping(true);
 }
 function renderVictoryFx(dt) {
   const fx = $("victoryFx");
