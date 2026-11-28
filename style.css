@@ -548,27 +548,88 @@ input[type=checkbox]:checked{background:#506b5c url(ui/resume.png) center/16px n
  clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
  font-size:9px;line-height:1;color:var(--cream);text-shadow:1px 1px #191817
 }
-.moves .pad-btn:before{margin:0;--size:18px;display:block}
-.moves .pad-btn span{display:block;font-size:9px;line-height:1;letter-spacing:0;white-space:nowrap}
-.moves .pad-btn:not(:disabled):active{transform:translateY(2px);background:#1b2322 url(ui/panel.png) repeat padding-box}
+ .moves .pad-btn:before{display:none!important}
+ .moves .pad-btn .ps-sym{width:20px;height:20px;display:block;image-rendering:pixelated;filter:drop-shadow(1px 1px 0 #14191a)}
+ .moves .pad-btn span{display:block;font-size:9px;line-height:1;letter-spacing:0;white-space:nowrap}
+ .moves .pad-btn:not(:disabled):active{transform:translateY(2px);background:#1b2322 url(ui/panel.png) repeat padding-box}
 
-/* PlayStation-style 4-button Diamond Layout: Top=Potion, Left=Dodge, Right=Interact, Bottom=Attack */
-.moves .pad-top{left:49px;top:0;border-color:#d8877c}
-.moves .pad-top .pad-count{font-size:11px;color:#ffd89e}
-.moves .pad-left{left:0;top:45px;border-color:#88d6cb}
-.moves .pad-right{left:98px;top:45px;border-color:#c9a66b}
+/* PlayStation-style 4-button Pixel Diamond Layout: △ Potion, □ Dodge, ○ Interact, × Attack */
+.moves .pad-top{left:49px;top:0;border-color:#72d99b;color:#7ef2a6}
+.moves .pad-top .pad-count{font-size:10px;color:#fff2cc}
+.moves .pad-left{left:0;top:45px;border-color:#e58cc6;color:#f4a2d7}
+.moves .pad-left span{color:var(--cream)}
+.moves .pad-right{left:98px;top:45px;border-color:#e8987b;color:#ffab8f}
+.moves .pad-right span{color:var(--cream)}
 .moves .pad-right.prompt-ready{
- border-color:#8cf7e6;background:#223a39f0 url(ui/panel.png) repeat padding-box;
- box-shadow:inset 0 0 0 2px #4da89b,0 3px 0 #131819;color:#e6fff9
+ border-color:#8cf7e6;background:#1f3d3cf5 url(ui/panel.png) repeat padding-box;
+ box-shadow:inset 0 0 0 2px #67e6d6,0 0 0 2px #142b2b,0 3px 0 #131819;
+ color:#8cf7e6;animation:ps-pulse .9s steps(3) infinite
 }
+.moves .pad-right.prompt-ready span{color:#e6fff9}
 .moves .pad-bottom{
  left:46px;top:88px;width:54px;height:54px;min-width:54px;min-height:54px;
  border-color:#ffe394;background:#c99c52 url(ui/brass.png) repeat padding-box;
  box-shadow:inset 0 0 0 2px #f7d98b,0 3px 0 #261d14;
- color:#231e18;text-shadow:none
+ color:#211c16;text-shadow:none
 }
-.moves .pad-bottom:before{--size:21px}
-.moves .pad-bottom span{font-size:11px;color:#231e18}
+.moves .pad-bottom .ps-sym{width:21px;height:21px;filter:drop-shadow(1px 1px 0 #f7dc96)}
+.moves .pad-bottom span{font-size:10px;color:#211c16}
+@keyframes ps-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+/* Top Pixel Mini-Map */
+#minimap-wrap{
+ position:absolute;right:var(--right);top:calc(var(--top) + 46px);
+ padding:3px;margin:0;border:4px solid #c9a66b;border-image:none;
+ background:#101c1e url(ui/panel.png) repeat padding-box;
+ box-shadow:inset 0 0 0 2px #2c3431,0 3px 0 #111718;
+ display:flex;flex-direction:column;align-items:center;gap:2px;
+ pointer-events:auto;cursor:pointer;z-index:4
+}
+#minimap-wrap .minimap-label{
+ font-size:9px;line-height:1;letter-spacing:.08em;color:#ffe28a;text-shadow:1px 1px #141a1b
+}
+#minimap{
+ display:block;width:108px;height:76px;background:#0d1719;
+ border:2px solid #2b3f41;image-rendering:pixelated
+}
+#minimap-wrap.expanded #minimap{width:168px;height:118px}
+
+/* Prompt Key Badge (○ / E) */
+#prompt{display:inline-flex;align-items:center;gap:6px}
+.prompt-key{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-width:20px;height:20px;padding:0 4px;
+ background:#1b3838;border:2px solid #8cf7e6;color:#8cf7e6;
+ font-size:12px;line-height:1;box-shadow:0 2px 0 #121819
+}
+
+/* Pixel Forge & Control Guide Modals */
+.forge-list{display:flex;flex-direction:column;gap:8px;margin:10px 0;max-height:46vh;overflow-y:auto;padding-right:2px}
+.forge-item{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ padding:8px 10px;background:#1a2425;border:3px solid #6b5e46;
+ box-shadow:inset 0 0 0 2px #263130
+}
+.forge-item.equipped{border-color:#8cf7e6;background:#1a3030}
+.forge-info{display:flex;flex-direction:column;gap:2px;text-align:left}
+.forge-info strong{font-size:15px;color:#ffe28a}
+.forge-info small{font-size:12px;color:#d6e2d5}
+.forge-item button{margin:0;white-space:nowrap;min-height:36px;padding:4px 10px;font-size:13px}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin:10px 0;text-align:left}
+.guide-row{
+ display:flex;align-items:center;gap:8px;padding:7px 9px;
+ background:#1a2526;border:3px solid #5c5340
+}
+.guide-key{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-width:30px;height:30px;padding:0 5px;flex-shrink:0;
+ background:#253334;border:3px solid #e7be78;color:#ffe28a;font-size:15px
+}
+.guide-key.tri{border-color:#72d99b;color:#7ef2a6}
+.guide-key.sq{border-color:#e58cc6;color:#f4a2d7}
+.guide-key.cir{border-color:#8cf7e6;color:#8cf7e6}
+.guide-key.x{border-color:#ffe394;color:#ffe394}
+.guide-tip{margin:8px 0 4px;padding:6px 8px;background:#16292a;border:2px solid #63b5a8;color:#d4fff7;font-size:13px}
 
 /* Compact, Clutter-Free Phone HUD */
 @media(any-pointer:coarse),(max-height:520px){
@@ -620,23 +681,30 @@ input[type=checkbox]:checked{background:#506b5c url(ui/resume.png) center/16px n
  /* Compact interaction prompt positioned cleanly between joystick and diamond buttons */
  #prompt{
   bottom:calc(var(--bottom) + 14px);padding:3px 9px;font-size:13px;
-  max-width:38vw;border-width:5px
+  max-width:42vw;border-width:5px
  }
+ #minimap-wrap{top:calc(var(--top) + 42px);padding:2px;border-width:3px}
+ #minimap-wrap .minimap-label{font-size:8px}
+ #minimap{width:76px;height:54px}
+ #minimap-wrap.expanded #minimap{width:126px;height:88px}
 }
 @media(any-pointer:coarse) and (max-height:370px){
  #stick{bottom:calc(var(--bottom) + 18px);left:calc(var(--left) + 14px);width:94px;height:94px}
  #stick i{width:38px;height:38px}
  .moves{bottom:calc(var(--bottom) + 12px);right:calc(var(--right) + 12px);width:132px;height:128px}
  .moves .pad-btn{width:44px;height:44px;min-width:44px;min-height:44px}
+ .moves .pad-btn .ps-sym{width:17px;height:17px}
  .moves .pad-top{left:44px;top:0}
  .moves .pad-left{left:0;top:40px}
  .moves .pad-right{left:88px;top:40px}
  .moves .pad-bottom{left:41px;top:78px;width:50px;height:50px;min-width:50px;min-height:50px}
+ #minimap{width:66px;height:46px}
 }
 @media(any-pointer:coarse) and (orientation:portrait){
  #stick{bottom:calc(var(--bottom) + 64px);left:calc(var(--left) + 16px)}
  .moves{bottom:calc(var(--bottom) + 56px);right:calc(var(--right) + 14px)}
  #objective{top:calc(var(--top) + 48px);max-width:90vw}
+ #minimap-wrap{top:calc(var(--top) + 92px)}
  #bossBar{top:calc(var(--top) + 92px);width:min(82vw,280px)}
  #toast,#milestoneBanner{top:calc(var(--top) + 94px)}
  #prompt{bottom:calc(var(--bottom) + 210px);max-width:74vw}

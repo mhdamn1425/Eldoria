@@ -152,6 +152,15 @@
           </button>
         </div>
         <div id="location"></div>
+        <button
+          aria-label="Peta Mini"
+          id="minimap-wrap"
+          title="Peta Mini [M]"
+          type="button"
+        >
+          <span class="minimap-label" id="minimap-title">PETA</span>
+          <canvas height="68" id="minimap" width="96"></canvas>
+        </button>
         <div aria-live="polite" id="areaBanner"></div>
         <div aria-live="polite" id="milestoneBanner"></div>
         <div aria-hidden="true" id="comboBadge"></div>
@@ -167,36 +176,48 @@
           </div>
           <div class="moves">
             <button
-              aria-label="Ramuan Kesihatan"
-              class="pad-btn pad-top"
+              aria-label="Ramuan Kesihatan (Segitiga)"
+              class="pad-btn pad-top ps-tri"
               data-act="potion"
               data-i18n-aria-label="item.healthPotion"
               id="touchPotion"
             >
+              <svg aria-hidden="true" class="ps-sym" shape-rendering="crispEdges" viewBox="0 0 11 11">
+                <path d="M5 1h1v2h1v2h1v2h1v2h1v1H1V9h1V7h1V5h1V3h1V1zm0 3v2H4v2h3V6H6V4H5z" fill="currentColor"/>
+              </svg>
               <span class="pad-count">×0</span></button
             ><button
-              aria-label="Elak"
-              class="pad-btn pad-left"
+              aria-label="Elak (Segi Empat)"
+              class="pad-btn pad-left ps-sq"
               data-act="dodge"
               data-i18n-aria-label="text.dodge"
               id="touchDodge"
             >
+              <svg aria-hidden="true" class="ps-sym" shape-rendering="crispEdges" viewBox="0 0 11 11">
+                <path d="M2 2h7v7H2V2zm2 2v3h3V4H4z" fill="currentColor"/>
+              </svg>
               <span data-i18n="text.dodge">Elak</span></button
             ><button
-              aria-label="Interaksi"
-              class="pad-btn pad-right"
+              aria-label="Interaksi (Bulat)"
+              class="pad-btn pad-right ps-cir"
               data-act="interact"
               data-i18n-aria-label="controls.talk"
               id="touchTalk"
             >
+              <svg aria-hidden="true" class="ps-sym" shape-rendering="crispEdges" viewBox="0 0 11 11">
+                <path d="M4 1h3v1h2v2h1v3H9v2H7v1H4V9H2V7H1V4h1V2h2V1zm0 2v1H3v3h1v1h3V7h1V4H7V3H4z" fill="currentColor"/>
+              </svg>
               <span data-i18n="controls.talk">Interaksi</span></button
             ><button
-              aria-label="Serang"
-              class="pad-btn pad-bottom"
+              aria-label="Serang (X)"
+              class="pad-btn pad-bottom ps-x"
               data-act="attack"
               data-i18n-aria-label="text.attack"
               id="touchAttack"
             >
+              <svg aria-hidden="true" class="ps-sym" shape-rendering="crispEdges" viewBox="0 0 11 11">
+                <path d="M1 2h2v1h1v1h1v1h1V4h1V3h1V2h2v2H9v1H8v1h1v1h1v2H8V8H7V7H6V6H5v1H4v1H3v1H1V7h1V6h1V5H2V4H1V2z" fill="currentColor"/>
+              </svg>
               <span data-i18n="text.attack">Serang</span>
             </button>
           </div>

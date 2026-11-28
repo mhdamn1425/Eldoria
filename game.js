@@ -1,6 +1,13 @@
 import { t, language, setLanguage, renderStatic } from "./i18n.js";
 import { Trials, say } from "./trials.js";
 import { initAnalytics } from "./analytics.js";
+import {
+  WEAPONS,
+  WHETSTONE_PRICE,
+  getWeapon,
+  normalizeWeapons,
+  getMaxHp,
+} from "./weapons.js";
 let trials;
 renderStatic();
 import {
@@ -524,9 +531,13 @@ function hud() {
   if (!s) return;
   if (!Number.isFinite(s.mana)) s.mana = 60;
   s.buffs = normalizeBuffs(s.buffs);
+  const maxHp = getMaxHp(s);
+  s.hp = clamp(Math.round(s.hp || 0), 0, maxHp);
   const focusValue = Math.floor(clamp(s.mana, 0, 100));
-  $("hp").textContent = t("text.hp") + " " + s.hp;
-  $("hp").previousElementSibling.style.right = 100 - s.hp + "%";
+  $("hp").textContent =
+    t("text.hp") + " " + s.hp + (maxHp > 100 ? "/" + maxHp : "");
+  $("hp").previousElementSibling.style.right =
+    Math.max(0, Math.round(100 - (s.hp / maxHp) * 100)) + "%";
   const mp = $("mana");
   if (mp) {
     mp.textContent = t("hud.focus") + " " + focusValue;
@@ -630,12 +641,13 @@ function usePotion(fromBag = false) {
     toast(t("potion.empty"), 2);
     return;
   }
-  if (s.hp >= 100) {
+  const maxHp = getMaxHp(s);
+  if (s.hp >= maxHp) {
     sound("unavailable");
     toast(t("text.hp.is.full"), 2);
     return;
   }
-  const healed = Math.min(POTION_SPEC.hp, 100 - s.hp);
+  const healed = Math.min(POTION_SPEC.hp, maxHp - s.hp);
   s.hp += healed;
   s.potions--;
   potionUntil = elapsed + POTION_SPEC.cooldown;
@@ -758,20 +770,70 @@ function home() {
   music("menu");
   $("load").disabled = !restore();
 }
-function help() {
+function help(firstTime = false) {
+  const isTouch = touchDevice();
+  const rows = isTouch
+    ? [
+        ["JOY", "", say("Gerakkan karakter (kiri bawah)", "Move hero (bottom-left)")],
+        ["×", "x", say("Serang musuh & kombo pedang", "Attack enemies & sword combo")],
+        ["□", "sq", say("Elak serangan musuh", "Dodge incoming attacks")],
+        ["○", "cir", say("Interaksi NPC, ambil/letak kristal & masuk portal", "Talk to NPCs, collect/place crystal & enter portals")],
+        ["△", "tri", say("Minum Ramuan Kesihatan", "Drink Health Potion")],
+      ]
+    : [
+        ["WASD", "", say("Gerak · Shift untuk berlari", "Move · Hold Shift to run")],
+        ["SPC", "x", say("Serang (Space / J / Klik)", "Attack (Space / J / Click)")],
+        ["K", "sq", say("Elak (K / Q)", "Dodge (K / Q)")],
+        ["E", "cir", say("Interaksi NPC, kristal & portal", "Interact with NPCs, crystals & portals")],
+        ["R", "tri", say("Minum Ramuan · M Peta Mini", "Drink Potion · M Mini-map")],
+      ];
+  const html =
+    "<h2>" +
+    t("text.how.to.play") +
+    "</h2>" +
+    '<div class="guide-grid">' +
+    rows
+      .map(
+        ([k, cls, desc]) =>
+          '<div class="guide-row"><span class="guide-key ' +
+          cls +
+          '">' +
+          k +
+          "</span><span>" +
+          desc +
+          "</span></div>",
+      )
+      .join("") +
+    "</div>" +
+    '<p class="guide-tip">' +
+    say(
+      "Petunjuk: Ikut anak panah emas dekat karakter & Peta Mini di kanan atas. Bila dekat NPC, kristal atau portal, paparan [" +
+        (isTouch ? "○" : "E") +
+        "] akan muncul di atasnya!",
+      "Tip: Follow the golden arrow around your hero & the top-right Mini-map. When near NPCs, crystals, or portals, a [" +
+        (isTouch ? "○" : "E") +
+        "] prompt appears above them!",
+    ) +
+    "</p>";
   popup(
     "help",
-    "<h2>" +
-      t("text.how.to.play") +
-      "</h2>" +
-      "<p>" +
-      t("text.move.with.wasd.or.the.arrow.keys.hold.shift") +
-      "</p>" +
-      "<p>" +
-      t("text.i.opens.your.bag.tab.opens.your.journal.and") +
-      "</p>",
-    [[t("text.back"), closeModal]],
+    html,
+    [
+      [
+        firstTime ? say("Faham, Mula!", "Got it, Let's Go!") : t("text.back"),
+        closeModal,
+      ],
+    ],
   );
+}
+const GUIDE_KEY = "eldoria.seenControls.v2";
+function maybeShowControlGuide() {
+  if (dev) return;
+  try {
+    if (localStorage.getItem(GUIDE_KEY)) return;
+    localStorage.setItem(GUIDE_KEY, "1");
+  } catch {}
+  help(true);
 }
 function settings() {
   const back = mode === "play" ? pause : closeModal;
@@ -888,6 +950,7 @@ function pause() {
         },
       ],
       [t("text.settings"), settings],
+      [t("text.how.to.play"), () => help(false)],
       [t("text.main.menu"), home],
     ],
   );
@@ -920,12 +983,10 @@ function bag() {
       t("potion.detailCombat"),
     ]);
   if (trials?.heart.currently_carried) items.push(["crystal",say("Kristal Eldoria","Heart of Eldoria"),say("Bawa ke altar di telaga.","Return it to the altar by the well.")]);
-  if (s.sword)
-    items.push([
-      "sword",
-      t("text.wooden.sword"),
-      t("text.training.sword.15.28.damage.across.the.four.hit"),
-    ]);
+  if (s.sword) {
+    const eq = getWeapon(s.weapon);
+    items.push(["sword", eq.name, eq.desc]);
+  }
   for (let i = 0; i < 16; i++) {
     const item = items[i],
       b = document.createElement("button");
@@ -946,10 +1007,11 @@ function bag() {
       b.onclick = () => {
         $("itemInfo").textContent = item[1] + " · " + item[2];
         if (item[0] === "potion") {
+          const maxHp = getMaxHp(s);
           const use = document.createElement("button");
           use.textContent =
-            s.hp >= 100 ? t("text.hp.is.full") : t("text.drink");
-          use.disabled = s.hp >= 100;
+            s.hp >= maxHp ? t("text.hp.is.full") : t("text.drink");
+          use.disabled = s.hp >= maxHp;
           use.onclick = () => usePotion(true);
           $("itemInfo").append(use);
         } else if (item[3]) {
@@ -1208,12 +1270,7 @@ function enterWorld(arrival) {
   if (arrival) {
     stage(1);
     cy = s.y - 105;
-    toast(
-      touchDevice()
-        ? t("text.use.the.joystick.to.explore")
-        : t("text.wasd.or.arrow.keys.to.move.shift.to.run"),
-      5,
-    );
+    maybeShowControlGuide();
   }
   hud();
   save();
@@ -1537,7 +1594,10 @@ function interact() {
     conversation([["elder",say("Cahaya kristal kembali menyinari kampung kita. Terima kasih, sahabat.","The crystal lights our village again. Thank you, my friend.")]]);
     return;
   }
-  if (n === "kael") sound("forge");
+  if (n === "kael") {
+    sound("forge");
+    return openForge();
+  }
   if (!n) {
     if (distance(s.x, s.y, world.spots.gate) < 66)
       toast(
@@ -1772,7 +1832,19 @@ function triggerPerfectDodge() {
   sound("crystal");
   hud();
 }
+function applyEquippedWeapon(swing) {
+  if (!swing || swing.weaponApplied || !s?.sword) return;
+  swing.weaponApplied = true;
+  const w = getWeapon(s.weapon);
+  if (w.bonusDamage > 0) {
+    swing.data = { ...swing.data, damage: swing.data.damage + w.bonusDamage };
+  }
+  if (!swing.crit && w.critChance > 0 && Math.random() < w.critChance) {
+    applyCriticalSwing(swing, 1.45);
+  }
+}
 function beginSwing(swing) {
+  applyEquippedWeapon(swing);
   if (s.buffs?.attackBoost > 0) applyDamageMultiplier(swing, ATTACK_BUFF_MULT);
   if (elapsed < focusSurgeUntil) applyCriticalSwing(swing);
   action = swing.data.pose;
@@ -1794,6 +1866,7 @@ function burst(x, y, color, count = 8) {
   if (bursts.length > 90) bursts.splice(0, bursts.length - 90);
 }
 function impact(swing) {
+  applyEquippedWeapon(swing);
   if (!swing.buffed && s.buffs?.attackBoost > 0)
     applyDamageMultiplier(swing, ATTACK_BUFF_MULT);
   if (!swing.crit && elapsed < focusSurgeUntil) applyCriticalSwing(swing);
@@ -2045,6 +2118,10 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   if (mode === "victory") return;
+  if (k === "m" && mode === "play") {
+    $("minimap-wrap")?.classList.toggle("expanded");
+    return;
+  }
   keys.add(k);
   const map = {
     e: "interact",
@@ -2405,14 +2482,205 @@ function update(dt) {
     s.y = world.spots.gate[1] + 1;
   updateLocation();
 }
-function updatePrompt() {
+function openForge(message = "") {
+  Object.assign(s, normalizeWeapons(s));
+  const current = getWeapon(s.weapon);
+  const intro =
+    message ||
+    say(
+      "Pilih senjata untuk ditempa atau dipakai. Emas anda: " + s.gold,
+      "Choose a weapon to forge or equip. Your gold: " + s.gold,
+    );
+  const rowsHtml = WEAPONS.map((w) => {
+    const owned = s.weaponsOwned.includes(w.id) || (w.id === "wooden" && s.sword);
+    const equipped = s.sword && s.weapon === w.id;
+    const status = equipped
+      ? say("Dipakai", "Equipped")
+      : owned
+        ? say("Pakai", "Equip")
+        : say("Tempa · ", "Forge · ") + w.price + " " + t("hud.goldUnit");
+    const locked = !owned && (!s.sword && w.id === "wooden");
+    return (
+      '<div class="forge-item ' +
+      (equipped ? "equipped" : "") +
+      '">' +
+      '<div class="forge-info"><strong style="color:' +
+      w.color +
+      '">' +
+      w.name +
+      "</strong><small>" +
+      w.desc +
+      "</small></div>" +
+      '<button type="button" data-weapon="' +
+      w.id +
+      '"' +
+      (equipped || locked ? " disabled" : "") +
+      ">" +
+      (locked ? say("Jumpa Aldric", "See Aldric") : status) +
+      "</button></div>"
+    );
+  }).join("");
+
+  const sharpenHtml =
+    '<div class="forge-item">' +
+    '<div class="forge-info"><strong>' +
+    say("Batu Asah Tempa", "Whetstone Polish") +
+    "</strong><small>" +
+    say("+20% Serangan selama 2 minit", "+20% Attack for 2 minutes") +
+    "</small></div>" +
+    '<button type="button" id="forge-sharpen">' +
+    say("Asah · ", "Polish · ") +
+    WHETSTONE_PRICE +
+    " " +
+    t("hud.goldUnit") +
+    "</button></div>";
+
+  popup(
+    "forge",
+    "<h2>" +
+      say("Bengkel Tempa · Kael", "Blacksmith Forge · Kael") +
+      "</h2>" +
+      "<p>" +
+      intro +
+      "</p>" +
+      '<div class="forge-list">' +
+      rowsHtml +
+      sharpenHtml +
+      "</div>" +
+      '<p style="font-size:12px;color:#ffe28a">' +
+      say("Senjata aktif: ", "Equipped: ") +
+      (s.sword ? current.name + " (" + current.desc + ")" : say("Tiada lagi", "None yet")) +
+      "</p>",
+    [[t("text.close"), closeModal]],
+  );
+
+  const modal = $("modal");
+  modal.querySelectorAll("button[data-weapon]").forEach((btn) => {
+    btn.onclick = () => {
+      const id = btn.getAttribute("data-weapon");
+      const w = getWeapon(id);
+      const owned = s.weaponsOwned.includes(id);
+      if (owned) {
+        const prevMax = getMaxHp(s);
+        s.weapon = id;
+        s.sword = true;
+        const nextMax = getMaxHp(s);
+        if (nextMax > prevMax) s.hp = Math.min(nextMax, s.hp + (nextMax - prevMax));
+        sound("click");
+        save();
+        hud();
+        openForge(say("Memakai " + w.name + "!", "Equipped " + w.name + "!"));
+        return;
+      }
+      if (s.gold < w.price) {
+        sound("unavailable");
+        openForge(
+          say(
+            "Emas tidak cukup (" + w.price + " emas diperlukan).",
+            "Not enough gold (" + w.price + " gold needed).",
+          ),
+        );
+        return;
+      }
+      const prevMax = getMaxHp(s);
+      s.gold -= w.price;
+      s.sword = true;
+      s.weaponsOwned.push(id);
+      s.weapon = id;
+      const nextMax = getMaxHp(s);
+      s.hp = Math.min(nextMax, s.hp + Math.max(10, nextMax - prevMax));
+      sound("forge");
+      sound("quest");
+      burst(s.x, s.y - 12, w.color, 18);
+      save();
+      hud();
+      openForge(say("Berjaya ditempa & dipakai: " + w.name + "!", "Forged & equipped: " + w.name + "!"));
+    };
+  });
+
+  const sharpBtn = $("forge-sharpen");
+  if (sharpBtn) {
+    sharpBtn.onclick = () => {
+      if (s.gold < WHETSTONE_PRICE) {
+        sound("unavailable");
+        openForge(
+          say(
+            "Emas tidak cukup (" + WHETSTONE_PRICE + " emas diperlukan).",
+            "Not enough gold (" + WHETSTONE_PRICE + " gold needed).",
+          ),
+        );
+        return;
+      }
+      s.gold -= WHETSTONE_PRICE;
+      s.buffs = normalizeBuffs(s.buffs);
+      s.buffs.attackBoost = Math.max(s.buffs.attackBoost || 0, 120);
+      sound("forge");
+      sound("buff");
+      burst(s.x, s.y - 12, "#ffe28a", 14);
+      save();
+      hud();
+      openForge(say("Pedang diasah tajam! +20% Serangan aktif.", "Blade honed! +20% Attack active."));
+    };
+  }
+}
+
+function getActiveInteractable() {
+  if (!s || mode !== "play" || overlay || dialog || activity || sideResult || seated)
+    return null;
+  const trialObj = trials?.near?.();
+  if (trialObj) {
+    const label = trials.prompt(trialObj);
+    if (label) {
+      return {
+        label,
+        x: trialObj.p[0],
+        y: trialObj.p[1],
+        offsetY: trialObj.kind === "gate" ? 26 : 24,
+      };
+    }
+  }
   const use = activityNear();
+  if (use) {
+    const pos =
+      use.kind === "seat"
+        ? use.seat
+        : use.kind === "enter-tavern"
+          ? tavernDoor
+          : use.kind === "exit-tavern"
+            ? roomExit
+            : use.kind === "fish"
+              ? fishSpot
+              : use.spot || [s.x, s.y];
+    return { label: use.label, x: pos[0], y: pos[1], offsetY: 22 };
+  }
   const n = nearest();
-  const label = trials?.prompt() || use?.label || (n ? t("text.talk") + " " + names()[n] : "");
+  if (n) {
+    const pos = npcPos(n);
+    const label =
+      n === "kael"
+        ? say("Tempa · ", "Forge · ") + names()[n]
+        : t("text.talk") + " " + names()[n];
+    return { label, x: pos[0], y: pos[1], offsetY: 36 };
+  }
+  return null;
+}
+
+function updatePrompt() {
+  const target = getActiveInteractable();
+  const label = target?.label || "";
   const touch = touchDevice();
-  $("prompt").textContent = label
-    ? (touch ? "" : t("text.e") + " ") + label
-    : "";
+  const promptEl = $("prompt");
+  if (label) {
+    const keyLabel = touch ? "○" : "E";
+    promptEl.innerHTML =
+      '<span class="prompt-key">' +
+      keyLabel +
+      "</span><span>" +
+      label +
+      "</span>";
+  } else {
+    promptEl.textContent = "";
+  }
   const talkBtn = $("touchTalk");
   if (talkBtn) {
     const labelSpan = talkBtn.querySelector("span");
@@ -2422,6 +2690,11 @@ function updatePrompt() {
     talkBtn.hidden = false;
   }
 }
+
+$("minimap-wrap")?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  $("minimap-wrap").classList.toggle("expanded");
+});
 function updateLocation() {
   const where = area();
   if (lastArea !== where) {
@@ -2828,33 +3101,13 @@ function render(dt) {
       ctx.fillRect(ox, oy, w, h);
     }
   } else if (mode === "play" && !sandbox) {
-    const target = targetKeys[s.stage];
-    let point = target ? npcPos(target) : null;
-    if(s.stage===6 && !trials?.active && s.scene==="village" && !trials?.f.crystal_restored)point=world.spots.gate;
-    if (practicing() && s.training !== "talk") point = world.spots.dummies[2];
+    const point = getGuidePoint();
     if (point) {
       const [x, y] = point;
-      marker(x, y - (s.stage === 5 ? 20 : 42), elapsed);
-      if (x < ox + 10 || x > ox + w - 10 || y < oy + 12 || y > oy + h - 8) {
-        const angle = Math.atan2(y - cy, x - cx);
-        const px = clamp(w / 2 + Math.cos(angle) * w, 18, w - 18),
-          py = clamp(h / 2 + Math.sin(angle) * h, 48, h - 22);
-        ctx.save();
-        ctx.translate(ox + px, oy + py);
-        ctx.rotate(angle);
-        ctx.fillStyle = "#ffe396";
-        ctx.strokeStyle = "#54432c";
-        ctx.beginPath();
-        ctx.moveTo(5, 0);
-        ctx.lineTo(-4, -4);
-        ctx.lineTo(-2, 0);
-        ctx.lineTo(-4, 4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
+      if (!trials?.map) marker(x, y - (s.stage === 5 ? 20 : 42), elapsed);
+      drawPlayerGuideArrow(ctx, x, y);
     }
+    drawWorldPrompt(ctx, ox, oy, w, h);
   }
   ctx.save();
   ctx.textAlign = "center";
@@ -2886,6 +3139,229 @@ function render(dt) {
   }
   ctx.restore();
   ctx.resetTransform();
+  renderMiniMap();
+}
+
+function getGuidePoint() {
+  if (!s || sandbox) return null;
+  if (trials?.active) return trials.guideTarget?.() || null;
+  const target = targetKeys[s.stage];
+  let point = target ? npcPos(target) : null;
+  if (
+    s.stage === 6 &&
+    !trials?.active &&
+    s.scene === "village" &&
+    !trials?.f.crystal_restored
+  )
+    point = world.spots.gate;
+  if (practicing() && s.training !== "talk") point = world.spots.dummies[2];
+  return point;
+}
+
+function drawPlayerGuideArrow(ctx, gx, gy) {
+  const dx = gx - s.x;
+  const dy = gy - s.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 38) return;
+  const angle = Math.atan2(dy, dx);
+  const pulse = Math.sin(elapsed * 7) * 2.2;
+  const radius = 21 + pulse;
+  const ax = Math.round(s.x + Math.cos(angle) * radius);
+  const ay = Math.round(s.y - 9 + Math.sin(angle) * radius);
+  ctx.save();
+  ctx.translate(ax, ay);
+  ctx.rotate(angle);
+  // Crisp pixel-art golden chevron with cyan core right beside the hero
+  ctx.fillStyle = "#141a1c";
+  ctx.beginPath();
+  ctx.moveTo(7, 0);
+  ctx.lineTo(-4, -6);
+  ctx.lineTo(-2, 0);
+  ctx.lineTo(-4, 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#ffe388";
+  ctx.beginPath();
+  ctx.moveTo(5, 0);
+  ctx.lineTo(-3, -4);
+  ctx.lineTo(-1, 0);
+  ctx.lineTo(-3, 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#8cf7e6";
+  ctx.fillRect(-1, -1, 3, 2);
+  ctx.restore();
+}
+
+function drawWorldPrompt(ctx, ox, oy, w, h) {
+  const target = getActiveInteractable();
+  if (!target) return;
+  const keyChar = touchDevice() ? "○" : "E";
+  const shortLabel =
+    target.label.length > 20 ? target.label.slice(0, 19) + "…" : target.label;
+  const bob = Math.round(Math.sin(elapsed * 5.5) * 1.5);
+
+  // Subtle pixel highlight ring at target feet so interactable stands out
+  ctx.save();
+  ctx.strokeStyle = "rgba(140, 247, 230, " + (0.55 + Math.sin(elapsed * 6) * 0.25) + ")";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(Math.round(target.x - 10), Math.round(target.y - 5), 20, 10);
+
+  ctx.font = "8px Pixel";
+  const textW = Math.ceil(ctx.measureText(shortLabel).width);
+  const badgeW = 11;
+  const boxW = badgeW + textW + 9;
+  const boxH = 13;
+  const bx = clamp(Math.round(target.x - boxW / 2), ox + 4, ox + w - boxW - 4);
+  const by = clamp(
+    Math.round(target.y - target.offsetY - boxH + bob),
+    oy + 4,
+    oy + h - boxH - 4,
+  );
+
+  // Pixel frame + drop shadow
+  ctx.fillStyle = "#0e1516";
+  ctx.fillRect(bx + 1, by + 1, boxW, boxH);
+  ctx.fillStyle = "#152527";
+  ctx.fillRect(bx, by, boxW, boxH);
+  ctx.strokeStyle = "#8cf7e6";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(bx + 0.5, by + 0.5, boxW - 1, boxH - 1);
+
+  // Key badge [○] / [E]
+  ctx.fillStyle = "#244747";
+  ctx.fillRect(bx + 2, by + 2, badgeW, boxH - 4);
+  ctx.fillStyle = "#8cf7e6";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(keyChar, bx + 2 + badgeW / 2, by + boxH / 2 + 0.5);
+
+  // Action text
+  ctx.fillStyle = "#fff3cf";
+  ctx.textAlign = "left";
+  ctx.fillText(shortLabel, bx + badgeW + 5, by + boxH / 2 + 0.5);
+
+  // Tiny downward pointer triangle
+  const ptrX = clamp(Math.round(target.x), bx + 6, bx + boxW - 6);
+  ctx.fillStyle = "#8cf7e6";
+  ctx.fillRect(ptrX - 2, by + boxH, 5, 1);
+  ctx.fillRect(ptrX - 1, by + boxH + 1, 3, 1);
+  ctx.fillRect(ptrX, by + boxH + 2, 1, 1);
+  ctx.restore();
+}
+
+let miniVillageThumb = null;
+function renderMiniMap() {
+  const wrap = $("minimap-wrap");
+  const cv = $("minimap");
+  if (!wrap || !cv || !s || mode !== "play") {
+    if (wrap) wrap.hidden = true;
+    return;
+  }
+  wrap.hidden = false;
+  const titleEl = $("minimap-title");
+  if (titleEl) titleEl.textContent = say("PETA", "MAP");
+  const mctx = cv.getContext("2d");
+  const mw = cv.width;
+  const mh = cv.height;
+  mctx.imageSmoothingEnabled = false;
+  mctx.fillStyle = "#0e1a1c";
+  mctx.fillRect(0, 0, mw, mh);
+
+  const floor =
+    s.scene === "tavern"
+      ? tavern?.ground
+      : trials?.map
+        ? trials.ground()
+        : world?.ground;
+  if (!floor) return;
+
+  const sx = mw / floor.width;
+  const sy = mh / floor.height;
+
+  if (s.scene === "village" && !trials?.map) {
+    if (!miniVillageThumb) {
+      miniVillageThumb = document.createElement("canvas");
+      miniVillageThumb.width = mw;
+      miniVillageThumb.height = mh;
+      const tctx = miniVillageThumb.getContext("2d");
+      tctx.imageSmoothingEnabled = false;
+      tctx.drawImage(world.ground, 0, 0, mw, mh);
+    }
+    mctx.drawImage(miniVillageThumb, 0, 0);
+    // Subtle dark glaze for crisp marker contrast
+    mctx.fillStyle = "rgba(10, 20, 22, 0.28)";
+    mctx.fillRect(0, 0, mw, mh);
+
+    // Key landmarks: Tavern, Blacksmith Forge, Forest Portal
+    const drawDot = (wx, wy, color, sz = 3) => {
+      const mx = Math.round(wx * sx);
+      const my = Math.round(wy * sy);
+      mctx.fillStyle = "#101819";
+      mctx.fillRect(mx - Math.floor(sz / 2) - 1, my - Math.floor(sz / 2) - 1, sz + 2, sz + 2);
+      mctx.fillStyle = color;
+      mctx.fillRect(mx - Math.floor(sz / 2), my - Math.floor(sz / 2), sz, sz);
+    };
+    drawDot(tavernDoor[0], tavernDoor[1], "#f5b864", 3);
+    drawDot(world.spots.kael[0], world.spots.kael[1], "#ff8c5a", 3);
+    drawDot(world.spots.gate[0], world.spots.gate[1], "#9b8cff", 4);
+    for (const k of Object.keys(villagers)) {
+      if (k === "kael") continue;
+      const [nx, ny] = npcPos(k);
+      drawDot(nx, ny, "#c7d8c5", 2);
+    }
+  } else {
+    // Dungeon room or Tavern footprint
+    mctx.drawImage(floor, 0, 0, mw, mh);
+    mctx.fillStyle = "rgba(10, 15, 22, 0.25)";
+    mctx.fillRect(0, 0, mw, mh);
+    if (trials?.map) {
+      for (const o of trials.objects) {
+        const mx = Math.round(o.p[0] * sx);
+        const my = Math.round(o.p[1] * sy);
+        mctx.fillStyle =
+          o.kind === "quest_item"
+            ? "#8cf7e6"
+            : o.kind === "exit"
+              ? "#ffe28a"
+              : o.kind === "entry"
+                ? "#9fb6bd"
+                : "#7ef2a6";
+        mctx.fillRect(mx - 2, my - 2, 4, 4);
+      }
+      for (const e of trials.foes || []) {
+        if (!e.hp) continue;
+        const mx = Math.round(e.x * sx);
+        const my = Math.round(e.y * sy);
+        mctx.fillStyle = e.boss ? "#ff4e58" : "#ff866b";
+        const sz = e.boss ? 5 : 3;
+        mctx.fillRect(mx - Math.floor(sz / 2), my - Math.floor(sz / 2), sz, sz);
+      }
+    }
+  }
+
+  // Objective marker (blinking gold diamond)
+  const guide = getGuidePoint();
+  if (guide) {
+    const gx = clamp(Math.round(guide[0] * sx), 3, mw - 4);
+    const gy = clamp(Math.round(guide[1] * sy), 3, mh - 4);
+    if (Math.sin(elapsed * 7) > -0.35) {
+      mctx.fillStyle = "#101819";
+      mctx.fillRect(gx - 3, gy - 3, 6, 6);
+      mctx.fillStyle = "#ffe28a";
+      mctx.fillRect(gx - 2, gy - 2, 4, 4);
+    }
+  }
+
+  // Player dot (bright white + cyan border)
+  const px = clamp(Math.round(s.x * sx), 2, mw - 3);
+  const py = clamp(Math.round(s.y * sy), 2, mh - 3);
+  mctx.fillStyle = "#101819";
+  mctx.fillRect(px - 2, py - 2, 5, 5);
+  mctx.fillStyle = "#8cf7e6";
+  mctx.fillRect(px - 1, py - 1, 3, 3);
+  mctx.fillStyle = "#ffffff";
+  mctx.fillRect(px, py, 1, 1);
 }
 function frame(ms) {
   requestAnimationFrame(frame);
@@ -3495,7 +3971,9 @@ function renderTavern(dt, w, h) {
   glow.addColorStop(1, "rgba(204, 102, 51, 0)");
   ctx.fillStyle = glow;
   ctx.fillRect(318, 28, 146, 146);
+  drawWorldPrompt(ctx, ox, oy, w, h);
   ctx.resetTransform();
+  renderMiniMap();
 }
 $("reel").onclick = reel;
 $("cancel-fishing").onclick = stopFishing;

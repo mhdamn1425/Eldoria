@@ -1,5 +1,6 @@
 import { t } from "./i18n.js";
 import { pantry, normalizeBuffs } from "./meals.js";
+import { normalizeWeapons } from "./weapons.js";
 
 export const plantSpots = [
   [236, 482],
@@ -117,6 +118,7 @@ export function extendSave(save) {
   if (base.fishingQuest === sideStates.DONE) {
     unlockIntel(base, "warlord_slam");
   }
+  Object.assign(base, normalizeWeapons(base));
   return base;
 }
 

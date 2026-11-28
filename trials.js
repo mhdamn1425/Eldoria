@@ -124,7 +124,36 @@ export class Trials {
     if(this.player.stage===6 && this.player.scene==='village')return [{kind:'gate',p:[640,65]}];
     return [];
   }
-  near(){return this.objects.find(o=>Math.hypot(this.player.x-o.p[0],this.player.y-o.p[1])<(o.kind==='gate'?56:25))}
+  near(){return this.objects.find(o=>Math.hypot(this.player.x-o.p[0],this.player.y-o.p[1])<(o.kind==='gate'?64:32))}
+  guideTarget(){
+    if(this.map){
+      if(this.index===3 && !this.f.warlord_defeated){
+        if(!this.sealsDone()){
+          const seal=this.objects.find(o=>o.kind==='seal' && !this.isOn(o));
+          if(seal)return seal.p;
+        }
+        if(this.boss && this.boss.hp>0)return [this.boss.x,this.boss.y];
+      }
+      if(this.index===3 && !this.f.heart_of_eldoria_collected){
+        const heart=this.objects.find(o=>o.kind==='quest_item');
+        if(heart)return heart.p;
+      }
+      if(this.index===2 && this.s.encounters.gauntlet_wave_2.cleared){
+        const sw=this.objects.find(o=>o.kind==='switch' && !this.isOn(o));
+        if(sw)return sw.p;
+      }
+      if(this.s.rooms[this.room.room_id].cleared)return tile(this.map.exit);
+      const foe=this.foes.find(e=>e.hp>0);
+      if(foe)return [foe.x,foe.y];
+      return tile(this.map.exit);
+    }
+    if(this.invasion){
+      if(this.block===-1)return altar;
+      const foe=this.foes.find(e=>e.hp>0);
+      return foe?[foe.x,foe.y]:villageCenters[this.block];
+    }
+    return null;
+  }
   isOn(o){
     switch(o.kind){
       case 'entry':return this.canBack();
