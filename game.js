@@ -3250,7 +3250,6 @@ function drawWorldPrompt(ctx, ox, oy, w, h) {
   ctx.restore();
 }
 
-let miniVillageThumb = null;
 function renderMiniMap() {
   const wrap = $("minimap-wrap");
   const cv = $("minimap");
@@ -3276,75 +3275,67 @@ function renderMiniMap() {
         : world?.ground;
   if (!floor) return;
 
-  const sx = mw / floor.width;
-  const sy = mh / floor.height;
+  // Zoomed-in radar camera centered on the player character
+  const expanded = wrap.classList.contains("expanded");
+  const isVillage = s.scene === "village" && !trials?.map;
+  const targetSpanW = isVillage ? (expanded ? 540 : 340) : (expanded ? 300 : 210);
+  const vw = Math.min(floor.width, targetSpanW);
+  const vh = Math.min(floor.height, Math.round(vw * (mh / mw)));
+  const vx = clamp(Math.round(s.x - vw / 2), 0, Math.max(0, floor.width - vw));
+  const vy = clamp(Math.round(s.y - vh / 2), 0, Math.max(0, floor.height - vh));
+  const sx = mw / vw;
+  const sy = mh / vh;
 
-  if (s.scene === "village" && !trials?.map) {
-    if (!miniVillageThumb) {
-      miniVillageThumb = document.createElement("canvas");
-      miniVillageThumb.width = mw;
-      miniVillageThumb.height = mh;
-      const tctx = miniVillageThumb.getContext("2d");
-      tctx.imageSmoothingEnabled = false;
-      tctx.drawImage(world.ground, 0, 0, mw, mh);
-    }
-    mctx.drawImage(miniVillageThumb, 0, 0);
-    // Subtle dark glaze for crisp marker contrast
-    mctx.fillStyle = "rgba(10, 20, 22, 0.28)";
-    mctx.fillRect(0, 0, mw, mh);
+  const toMini = (wx, wy) => [Math.round((wx - vx) * sx), Math.round((wy - vy) * sy)];
+  const inView = (mx, my) => mx >= -3 && mx <= mw + 3 && my >= -3 && my <= mh + 3;
+  const drawDot = (wx, wy, color, sz = 3) => {
+    const [mx, my] = toMini(wx, wy);
+    if (!inView(mx, my)) return;
+    const half = Math.floor(sz / 2);
+    mctx.fillStyle = "#101819";
+    mctx.fillRect(mx - half - 1, my - half - 1, sz + 2, sz + 2);
+    mctx.fillStyle = color;
+    mctx.fillRect(mx - half, my - half, sz, sz);
+  };
 
-    // Key landmarks: Tavern, Blacksmith Forge, Forest Portal
-    const drawDot = (wx, wy, color, sz = 3) => {
-      const mx = Math.round(wx * sx);
-      const my = Math.round(wy * sy);
-      mctx.fillStyle = "#101819";
-      mctx.fillRect(mx - Math.floor(sz / 2) - 1, my - Math.floor(sz / 2) - 1, sz + 2, sz + 2);
-      mctx.fillStyle = color;
-      mctx.fillRect(mx - Math.floor(sz / 2), my - Math.floor(sz / 2), sz, sz);
-    };
-    drawDot(tavernDoor[0], tavernDoor[1], "#f5b864", 3);
-    drawDot(world.spots.kael[0], world.spots.kael[1], "#ff8c5a", 3);
-    drawDot(world.spots.gate[0], world.spots.gate[1], "#9b8cff", 4);
+  mctx.drawImage(floor, vx, vy, vw, vh, 0, 0, mw, mh);
+  mctx.fillStyle = isVillage ? "rgba(10, 20, 22, 0.24)" : "rgba(10, 15, 22, 0.22)";
+  mctx.fillRect(0, 0, mw, mh);
+
+  if (isVillage) {
+    // Key landmarks: Tavern, Blacksmith Forge, Forest Portal, NPCs
+    drawDot(tavernDoor[0], tavernDoor[1], "#f5b864", 4);
+    drawDot(world.spots.kael[0], world.spots.kael[1], "#ff8c5a", 4);
+    drawDot(world.spots.gate[0], world.spots.gate[1], "#a494ff", 5);
     for (const k of Object.keys(villagers)) {
       if (k === "kael") continue;
       const [nx, ny] = npcPos(k);
-      drawDot(nx, ny, "#c7d8c5", 2);
+      drawDot(nx, ny, "#d4e6d2", 3);
     }
-  } else {
-    // Dungeon room or Tavern footprint
-    mctx.drawImage(floor, 0, 0, mw, mh);
-    mctx.fillStyle = "rgba(10, 15, 22, 0.25)";
-    mctx.fillRect(0, 0, mw, mh);
-    if (trials?.map) {
-      for (const o of trials.objects) {
-        const mx = Math.round(o.p[0] * sx);
-        const my = Math.round(o.p[1] * sy);
-        mctx.fillStyle =
-          o.kind === "quest_item"
-            ? "#8cf7e6"
-            : o.kind === "exit"
-              ? "#ffe28a"
-              : o.kind === "entry"
-                ? "#9fb6bd"
-                : "#7ef2a6";
-        mctx.fillRect(mx - 2, my - 2, 4, 4);
-      }
-      for (const e of trials.foes || []) {
-        if (!e.hp) continue;
-        const mx = Math.round(e.x * sx);
-        const my = Math.round(e.y * sy);
-        mctx.fillStyle = e.boss ? "#ff4e58" : "#ff866b";
-        const sz = e.boss ? 5 : 3;
-        mctx.fillRect(mx - Math.floor(sz / 2), my - Math.floor(sz / 2), sz, sz);
-      }
+  } else if (trials?.map) {
+    for (const o of trials.objects) {
+      const col =
+        o.kind === "quest_item"
+          ? "#8cf7e6"
+          : o.kind === "exit"
+            ? "#ffe28a"
+            : o.kind === "entry"
+              ? "#9fb6bd"
+              : "#7ef2a6";
+      drawDot(o.p[0], o.p[1], col, 4);
+    }
+    for (const e of trials.foes || []) {
+      if (!e.hp) continue;
+      drawDot(e.x, e.y, e.boss ? "#ff4e58" : "#ff866b", e.boss ? 5 : 3);
     }
   }
 
-  // Objective marker (blinking gold diamond)
+  // Objective marker (clamped to mini-map edge if outside current zoom window)
   const guide = getGuidePoint();
   if (guide) {
-    const gx = clamp(Math.round(guide[0] * sx), 3, mw - 4);
-    const gy = clamp(Math.round(guide[1] * sy), 3, mh - 4);
+    const [rawX, rawY] = toMini(guide[0], guide[1]);
+    const gx = clamp(rawX, 4, mw - 5);
+    const gy = clamp(rawY, 4, mh - 5);
     if (Math.sin(elapsed * 7) > -0.35) {
       mctx.fillStyle = "#101819";
       mctx.fillRect(gx - 3, gy - 3, 6, 6);
@@ -3353,9 +3344,10 @@ function renderMiniMap() {
     }
   }
 
-  // Player dot (bright white + cyan border)
-  const px = clamp(Math.round(s.x * sx), 2, mw - 3);
-  const py = clamp(Math.round(s.y * sy), 2, mh - 3);
+  // Player marker (centered in camera, white + cyan pixel square)
+  const [rawPx, rawPy] = toMini(s.x, s.y);
+  const px = clamp(rawPx, 3, mw - 4);
+  const py = clamp(rawPy, 3, mh - 4);
   mctx.fillStyle = "#101819";
   mctx.fillRect(px - 2, py - 2, 5, 5);
   mctx.fillStyle = "#8cf7e6";

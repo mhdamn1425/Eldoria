@@ -132,7 +132,7 @@ export class Trials {
           const seal=this.objects.find(o=>o.kind==='seal' && !this.isOn(o));
           if(seal)return seal.p;
         }
-        if(this.boss && this.boss.hp>0)return [this.boss.x,this.boss.y];
+        return null;
       }
       if(this.index===3 && !this.f.heart_of_eldoria_collected){
         const heart=this.objects.find(o=>o.kind==='quest_item');
@@ -142,15 +142,12 @@ export class Trials {
         const sw=this.objects.find(o=>o.kind==='switch' && !this.isOn(o));
         if(sw)return sw.p;
       }
+      if(this.foes.some(e=>e.hp>0))return null;
       if(this.s.rooms[this.room.room_id].cleared)return tile(this.map.exit);
-      const foe=this.foes.find(e=>e.hp>0);
-      if(foe)return [foe.x,foe.y];
-      return tile(this.map.exit);
+      return null;
     }
     if(this.invasion){
-      if(this.block===-1)return altar;
-      const foe=this.foes.find(e=>e.hp>0);
-      return foe?[foe.x,foe.y]:villageCenters[this.block];
+      return this.block===-1 ? altar : null;
     }
     return null;
   }
